@@ -102,7 +102,10 @@ struct GamePanel: View {
     }
 
     private func buildButton(_ label: String, icon: String, _ mode: BuildMode) -> some View {
-        Button { vm.toggleBuildMode(mode) } label: {
+        Button {
+            GameClickSound.play(.button)
+            vm.toggleBuildMode(mode)
+        } label: {
             buildFace(label, icon: icon, cost: screen.buildCost[mode] ?? ResourceCounts(), left: screen.buildLeft[mode] ?? 0)
         }
         .buttonStyle(GameButtonStyle(fill: screen.activeBuildMode == mode ? GameButtonStyle.amber : GameButtonStyle.sea, horizontalPadding: 4))
@@ -126,7 +129,10 @@ struct GamePanel: View {
         HStack(spacing: 0) {
             ForEach(screen.tabs, id: \.self) { tab in
                 let enabled = screen.enabledTabs.contains(tab), on = shownTab == tab
-                Button { picked = tab } label: {
+                Button {
+                    if !on { GameClickSound.play(.selection) }
+                    picked = tab
+                } label: {
                     Text(tab.rawValue)
                         .font(.callout)
                         .fontWeight(on ? .bold : .regular)
@@ -232,9 +238,17 @@ struct GamePanel: View {
             ForEach(box.rows, id: \.resource) { row in
                 HStack {
                     Text(row.resource.rawValue).frame(width: 60, alignment: .leading)
-                    Button("−") { vm.discardAdjust(row.resource, by: -1) }.disabled(!row.minusEnabled)
+                    Button("−") {
+                        GameClickSound.play(.button)
+                        vm.discardAdjust(row.resource, by: -1)
+                    }
+                    .disabled(!row.minusEnabled)
                     Text(row.label).font(.callout.monospacedDigit())
-                    Button("+") { vm.discardAdjust(row.resource, by: 1) }.disabled(!row.plusEnabled)
+                    Button("+") {
+                        GameClickSound.play(.button)
+                        vm.discardAdjust(row.resource, by: 1)
+                    }
+                    .disabled(!row.plusEnabled)
                 }
                 .buttonStyle(.bordered)
             }

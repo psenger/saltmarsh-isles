@@ -4,15 +4,15 @@ import SaltmarshTestSupport
 @testable import SaltmarshGame
 
 @MainActor @Suite struct BoardTapTests {
-    func humans(_ s: GameState) -> GameViewModel {
-        let vm = GameViewModel(store: InMemoryGameStore(), pacing: NoPacing()) { _, _ in nil }
+    func humans(_ s: GameState, onFeedback: @escaping @MainActor (InteractionFeedback) -> Void = { _ in }) -> GameViewModel {
+        let vm = GameViewModel(store: InMemoryGameStore(), onFeedback: onFeedback, pacing: NoPacing()) { _, _ in nil }
         vm.load(s); return vm
     }
     /// A fresh game with the first roll done, on the first settlement of setup.
-    func inSetup() throws -> GameViewModel {
+    func inSetup(onFeedback: @escaping @MainActor (InteractionFeedback) -> Void = { _ in }) throws -> GameViewModel {
         var f = TestGames.fresh(); f.forcedRolls = [[6, 6], [1, 1], [1, 1]]
         for _ in 0..<3 { try Engine.apply(.rollForFirst, to: &f) }
-        return humans(f)
+        return humans(f, onFeedback: onFeedback)
     }
     func robberPhase() -> GameState {
         var s = TestGames.rolled(8); s.phase = .movingRobber(returnTo: .main); return s
@@ -55,8 +55,14 @@ import SaltmarshTestSupport
         let tile = s.tile(numbered: 8), corner = s.board.tiles[tile].corners[0]
         s.place(settlement: corner, owner: 1); s.set(hand: [.ore: 2], for: 1)
         s.robberTile = tile; s.phase = .choosingVictim(candidates: [1], returnTo: .main)
-        let sc = humans(s).screen, p = sc.board.corners[corner].point
-        #expect(sc.boardTap(x: p.x, y: p.y) == .corner(corner))
+        var feedback: [InteractionFeedback] = []
+        let vm = humans(s) { feedback.append($0) }
+        let p = vm.screen.board.corners[corner].point
+        #expect(vm.screen.boardTap(x: p.x, y: p.y) == .corner(corner))
+        vm.tapBoard(x: p.x, y: p.y)
+        vm.load(s)
+        vm.steal(from: 1)
+        #expect(feedback == [.selection, .button])
     }
     @Test func nothingIsTappableWhileAnAIActs() throws {
         let vm = try inSetup()
@@ -64,11 +70,15 @@ import SaltmarshTestSupport
         let p = sc.board.corners[0].point
         #expect(sc.boardTap(x: p.x, y: p.y) == nil)
     }
-    @Test func tapBoardPlacesTheSettlement() throws {
-        let vm = try inSetup()
+    @Test func onlyTheTapThatPlacesASettlementPlaysFeedback() throws {
+        var feedback: [InteractionFeedback] = []
+        let vm = try inSetup { feedback.append($0) }
         let c = vm.screen.glowingCorners.sorted()[0], p = vm.state!.board.corners[c].point
+        vm.tapBoard(x: 1000, y: 1000)
+        #expect(feedback.isEmpty)
         vm.tapBoard(x: p.x, y: p.y)
         #expect(vm.state!.board.corners[c].owner == vm.state!.current)
+        #expect(feedback == [.selection])
     }
     @Test func sharedLabels() {
         #expect(Strings.stealFrom("Cobalt") == "Steal from Cobalt")
