@@ -34,4 +34,20 @@ import SaltmarshTestSupport
         print("PROBE \(isDebugBuild ? "debug" : "release") samples=\(t.hands) playouts=\(t.playouts) elapsed=\(t.seconds) outOfTime=\(t.outOfTime)")
         #expect(Engine.isLegal(move, in: s))
     }
+
+    @Test func searchesForALegalAnswerToTheSavedOpeningTrade() async throws {
+        var s = try Self.fixture("admiral-slow-trade-2026-11-07.json")
+        let firstResponder = Engine.actingPlayer(s)
+        try Engine.apply(.respondToTrade(seat: firstResponder, .declined), to: &s)
+        guard case .tradeOffered(let offer, _) = s.phase else {
+            Issue.record("fixture did not leave an offer open for the Admiral")
+            return
+        }
+        let seat = Engine.actingPlayer(s)
+        try #require(s.players[seat].controller == .ai(.admiral))
+        let bot = SearchOpponent(level: .admiral, seed: UInt64(seat))
+        let response = await bot.respondToTrade(offer, view: Engine.view(s, for: seat))
+        #expect(await bot.lastThought() != nil)
+        #expect(Engine.isLegal(.respondToTrade(seat: seat, response), in: s))
+    }
 }
