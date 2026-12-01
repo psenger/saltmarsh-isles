@@ -3,6 +3,10 @@ import Observation
 import SaltmarshEngine
 import SaltmarshAI
 
+public enum InteractionFeedback: Equatable, Sendable {
+    case button, selection
+}
+
 /// Owns the current game: applies human moves, runs AI seats through `TurnRunner`, saves after
 /// every move, and resumes a saved game on launch. Views read `screen` and call the entry points.
 @MainActor @Observable
@@ -22,13 +26,15 @@ public final class GameViewModel {
     private let store: GameStore
     private let pacing: Pacing
     private let saves: SaveSlots
+    private let onFeedback: @MainActor (InteractionFeedback) -> Void
     private let makeOpponent: (Controller, Int) -> (any Opponent)?
     private var opponents: [Int: any Opponent] = [:]
     private var aiTask: Task<Void, Never>?
     /// Guard against an AI loop that never hands control back (for example two stubborn bots trading forever).
     static let aiMoveCap = 20_000
 
-    public init(store: GameStore, pacing: Pacing, saves: SaveSlots = InMemorySaveSlots(),
+    public init(store: GameStore, onFeedback: @escaping @MainActor (InteractionFeedback) -> Void = { _ in },
+                pacing: Pacing, saves: SaveSlots = InMemorySaveSlots(),
                 opponents: @escaping (Controller, Int) -> (any Opponent)? = { controller, seat in
                     if case .ai(let level) = controller { return OpponentFactory.make(level: level, seed: UInt64(seat)) }
                     return nil
@@ -36,6 +42,7 @@ public final class GameViewModel {
         self.store = store
         self.pacing = pacing
         self.saves = saves
+        self.onFeedback = onFeedback
         self.makeOpponent = opponents
     }
 
@@ -105,10 +112,15 @@ public final class GameViewModel {
 
     /// A human move. Ignored while an AI is acting or the game is over; throws for an illegal move.
     public func apply(_ move: Move) throws {
+        try apply(move, feedback: .button)
+    }
+
+    func apply(_ move: Move, feedback: InteractionFeedback) throws {
         guard var s = state, !aiThinking, !Self.isOver(s) else { return }
         let previous = s
         try Engine.apply(move, to: &s)
         state = s
+        if !previous.players[Engine.actingPlayer(previous)].controller.isAI { onFeedback(feedback) }
         afterMove(move, from: previous)
         runAI()
     }

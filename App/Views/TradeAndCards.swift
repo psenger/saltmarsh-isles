@@ -19,7 +19,10 @@ struct TradeTab: View {
                 bankSupply
                 bankTrade
                 harbours
-                Button { buildingOffer = true } label: {
+                Button {
+                    GameClickSound.play(.button)
+                    buildingOffer = true
+                } label: {
                     Text(Strings.offerToPlayers).frame(maxWidth: .infinity)
                 }
                 .accessibilityIdentifier(Strings.offerToPlayers)
@@ -46,7 +49,10 @@ struct TradeTab: View {
     }
 
     private func resourcePicker(_ title: String, id: String, options: [Resource] = Resource.allCases, _ selection: Binding<Resource>) -> some View {
-        Picker(title, selection: selection) {
+        Picker(title, selection: Binding(get: { selection.wrappedValue }, set: { resource in
+            if resource != selection.wrappedValue { GameClickSound.play(.selection) }
+            selection.wrappedValue = resource
+        })) {
             ForEach(options, id: \.self) { Text($0.rawValue).tag($0) }
         }
         .pickerStyle(.menu)
@@ -120,8 +126,16 @@ struct TradeTab: View {
                     VStack(spacing: 4) {
                         ResourceBox(resource: resource, amount: counts[resource], id: title.lowercased())
                         HStack(spacing: 2) {
-                            Button("−") { adjust(resource, -1) }.accessibilityLabel("\(title) one less \(resource.rawValue)")
-                            Button("+") { adjust(resource, 1) }.accessibilityLabel("\(title) one more \(resource.rawValue)")
+                            Button("−") {
+                                GameClickSound.play(.button)
+                                adjust(resource, -1)
+                            }
+                            .accessibilityLabel("\(title) one less \(resource.rawValue)")
+                            Button("+") {
+                                GameClickSound.play(.button)
+                                adjust(resource, 1)
+                            }
+                            .accessibilityLabel("\(title) one more \(resource.rawValue)")
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
@@ -136,11 +150,17 @@ struct TradeTab: View {
         VStack(alignment: .leading, spacing: 4) {
             // Above the boxes, so sending the offer stays in view when they need scrolling.
             HStack {
-                Button(Strings.back) { buildingOffer = false }
+                Button(Strings.back) {
+                    GameClickSound.play(.button)
+                    buildingOffer = false
+                }
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier(Strings.back)
                 Spacer(minLength: 0)
-                Picker("To", selection: Binding(get: { section.target }, set: { vm.offerTarget($0) })) {
+                Picker("To", selection: Binding(get: { section.target }, set: { seat in
+                    if seat != section.target { GameClickSound.play(.selection) }
+                    vm.offerTarget(seat)
+                })) {
                     Text("Everyone").tag(Int?.none)
                     ForEach(section.targets, id: \.self) { Text($0.name).tag(Int?.some($0.rawValue)) }
                 }

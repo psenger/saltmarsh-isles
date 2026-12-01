@@ -101,6 +101,29 @@ private struct BuyThenEnd: Opponent {
         #expect(await pacing.count == 4)                                   // three after the roll, one after ending the turn
     }
 
+    @Test func feedbackPlaysOncePerAcceptedHumanMoveAndStaysSilentOnAITurns() async {
+        var s = TestGames.afterSetup()
+        s.players[1].controller = .ai(.mate)
+        s.forcedRolls = [[2, 3], [2, 3]]
+        var feedback: [InteractionFeedback] = []
+        let vm = GameViewModel(store: InMemoryGameStore(), onFeedback: { feedback.append($0) }, pacing: NoPacing()) { controller, _ in
+            controller.isAI ? RollThenEnd() : nil
+        }
+        vm.load(s)
+        vm.endTurn()
+        #expect(feedback.isEmpty)
+        vm.rollDice()
+        #expect(feedback == [.button])
+        vm.rollDice()
+        #expect(feedback == [.button])
+        vm.endTurn()
+        #expect(feedback == [.button, .button])
+        await vm.waitForAI()
+        #expect(vm.rollCount == 2)
+        #expect(vm.state?.current == 2)
+        #expect(feedback == [.button, .button])
+    }
+
     /// A game after setup, with the first tile that has a building and a number, ready to roll that number.
     func readyToPay() -> (state: GameState, tile: Int, resource: Resource) {
         var s = TestGames.afterSetup()

@@ -8,9 +8,9 @@ extension GameViewModel {
         return !aiThinking && !Self.isOver(s)
     }
 
-    private func attempt(_ move: Move) {
+    private func attempt(_ move: Move, feedback: InteractionFeedback = .button) {
         guard humanCanAct else { return }
-        try? apply(move)
+        try? apply(move, feedback: feedback)
     }
 
     // MARK: Handing the device to another human
@@ -31,15 +31,15 @@ extension GameViewModel {
         guard let s = state, humanCanAct, s.board.corners.indices.contains(c) else { return }
         switch s.phase {
         case .setup(_, false, _):
-            attempt(.placeSettlement(corner: c))
+            attempt(.placeSettlement(corner: c), feedback: .selection)
         case .choosingVictim(let candidates, _):
             if let owner = s.board.corners[c].owner, candidates.contains(owner), s.board.tiles[s.robberTile].corners.contains(c) {
-                attempt(.steal(from: owner))
+                attempt(.steal(from: owner), feedback: .selection)
             }
         case .main:
             switch ui.buildMode {
-            case .settlement: attempt(.placeSettlement(corner: c))
-            case .city: attempt(.upgradeCity(corner: c))
+            case .settlement: attempt(.placeSettlement(corner: c), feedback: .selection)
+            case .city: attempt(.upgradeCity(corner: c), feedback: .selection)
             default: break
             }
         default:
@@ -51,9 +51,9 @@ extension GameViewModel {
         guard let s = state, humanCanAct, s.board.edges.indices.contains(e) else { return }
         switch s.phase {
         case .setup(_, true, _), .placingFreeRoads:
-            attempt(.placeRoad(edge: e))
+            attempt(.placeRoad(edge: e), feedback: .selection)
         case .main where ui.buildMode == .road:
-            attempt(.placeRoad(edge: e))
+            attempt(.placeRoad(edge: e), feedback: .selection)
         default:
             break
         }
@@ -61,7 +61,7 @@ extension GameViewModel {
 
     public func tapTile(_ t: Int) {
         guard let s = state, case .movingRobber = s.phase else { return }
-        attempt(.moveRobber(tile: t))
+        attempt(.moveRobber(tile: t), feedback: .selection)
     }
 
     // MARK: Buttons

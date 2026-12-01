@@ -28,8 +28,8 @@ private enum GameSheet: String, Identifiable {
 struct GameScreen: View {
     @State private var vm: GameViewModel = {
         let folder = URL.applicationSupportDirectory.appending(path: "SaltmarshIsles")
-        return GameViewModel(store: FileGameStore(directory: folder), pacing: RealPacing(),
-                             saves: FileSaveSlots(directory: folder.appending(path: "saves")))
+        return GameViewModel(store: FileGameStore(directory: folder), onFeedback: GameClickSound.play,
+                             pacing: RealPacing(), saves: FileSaveSlots(directory: folder.appending(path: "saves")))
     }()
     @State private var sheet: GameSheet?
     @Environment(\.scenePhase) private var scenePhase
@@ -40,7 +40,10 @@ struct GameScreen: View {
         Group {
             // Nothing of the game is drawn behind a handover, so it cannot show through.
             if let handover = screen.handover {
-                HandoverView(handover: handover, onReveal: vm.revealHand)
+                HandoverView(handover: handover) {
+                    GameClickSound.play(.button)
+                    vm.revealHand()
+                }
             } else {
                 game(screen)
                     .overlay {

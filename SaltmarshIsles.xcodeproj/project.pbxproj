@@ -23,6 +23,7 @@
 		A6AFBFE150AE119D6B36C4B1 /* TradeAndCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5BD1A45A05AF221C1EF48B7 /* TradeAndCards.swift */; };
 		BEC8AD7E9D4FC26ED5153ACE /* GameButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B5684E51B694A9C11FBA2A /* GameButtonStyle.swift */; };
 		C5D1410A5762935036005EE1 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = DB2CBDF30F2CEB9BA4BBFB19 /* AppIcon.icon */; };
+		D15E2A04940049335708BB38 /* GameClickSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C30A5B05FE1CFA9724EDB19 /* GameClickSound.swift */; };
 		E0F9B049B06566265E67D1F7 /* GameScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2EF33FE7D2A84C73A586145 /* GameScreen.swift */; };
 		EC7EA1E583E167C0B15F24E3 /* SaltmarshGame in Frameworks */ = {isa = PBXBuildFile; productRef = 7CB29321CD030244D8728963 /* SaltmarshGame */; };
 		F1313749CC9030724E9D77C6 /* DieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D56A80A23973F3A466F79827 /* DieView.swift */; };
@@ -41,6 +42,7 @@
 /* Begin PBXFileReference section */
 		161290410D3F23E29D6B7BEA /* GamePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePanel.swift; sourceTree = "<group>"; };
 		287CAAF4C38B11129BA66303 /* saltmarsh-isles */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "saltmarsh-isles"; path = .; sourceTree = SOURCE_ROOT; };
+		2C30A5B05FE1CFA9724EDB19 /* GameClickSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameClickSound.swift; sourceTree = "<group>"; };
 		4A3BA7A66E1A9C181A578BE9 /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
 		57B5684E51B694A9C11FBA2A /* GameButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameButtonStyle.swift; sourceTree = "<group>"; };
 		691C638C1971E77F9C71174C /* SavedGamesSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedGamesSheets.swift; sourceTree = "<group>"; };
@@ -75,12 +77,21 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		00CE229BF1D4F33A62DC2AF1 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				2C30A5B05FE1CFA9724EDB19 /* GameClickSound.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
 		03D2AB28D0141671A3E98994 /* App */ = {
 			isa = PBXGroup;
 			children = (
 				DB2CBDF30F2CEB9BA4BBFB19 /* AppIcon.icon */,
 				A391B28B76380787387DDE4B /* SaltmarshIsles.help */,
 				CC143C89C8A2667A1D68F679 /* SaltmarshIslesApp.swift */,
+				00CE229BF1D4F33A62DC2AF1 /* Audio */,
 				DA9C181F7ADAE6E38BA74D25 /* Views */,
 			);
 			path = App;
@@ -285,6 +296,7 @@
 				A0BBF1378BC6867BA490F2E7 /* BoardView.swift in Sources */,
 				F1313749CC9030724E9D77C6 /* DieView.swift in Sources */,
 				BEC8AD7E9D4FC26ED5153ACE /* GameButtonStyle.swift in Sources */,
+				D15E2A04940049335708BB38 /* GameClickSound.swift in Sources */,
 				18017778EF5F51C560E96272 /* GameHeader.swift in Sources */,
 				1423C35FA64CD1F619C46D31 /* GamePanel.swift in Sources */,
 				E0F9B049B06566265E67D1F7 /* GameScreen.swift in Sources */,
