@@ -154,6 +154,7 @@ Say what changed for the player or the reader, not which files moved.
 - `swift test` passes, and the UI tests pass if you touched a screen.
 - A screen change includes a screenshot from an iPhone and from a Mac. Both layouts matter.
 - If behaviour changed, the scenario, the spec and the README's rules section agree with the code.
+- Record player-facing changes under **Unreleased** in [CHANGELOG.md](CHANGELOG.md). Those entries become release notes when a version is prepared.
 - If you ran `make project`, the regenerated `.xcodeproj` is in the commit.
 
 Reviews aim to be prompt and specific. Expect questions about rules edge cases. The engine has
