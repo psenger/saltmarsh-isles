@@ -1,8 +1,11 @@
-.PHONY: test mac ios project help helpbook build run dmg dial bench clean
+.PHONY: test mac ios project help helpbook build run dmg release-prepare release-dmg release-draft release dial bench clean
 
 PROJECT = SaltmarshIsles.xcodeproj
 SCHEME = SaltmarshIsles
 VERSION = $(shell sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
+RELEASE_REF ?= origin/main
+NOTARY_PROFILE ?= saltmarsh-notary
+export RELEASE_VERSION RELEASE_REF NOTARY_PROFILE NOTARY_KEYCHAIN SIGNING_IDENTITY
 
 comma := ,
 
@@ -43,6 +46,18 @@ dmg:
 	hdiutil create -volname "Saltmarsh Isles" -srcfolder build/dmg -ov -format UDZO build/SaltmarshIsles-$(VERSION).dmg
 	@echo "Built build/SaltmarshIsles-$(VERSION).dmg"
 
+release-prepare:
+	/bin/bash scripts/prepare-release.sh
+
+release-dmg:
+	/bin/bash scripts/release-mac.sh dmg
+
+release-draft:
+	/bin/bash scripts/release-mac.sh draft
+
+release:
+	/bin/bash scripts/release-mac.sh publish
+
 ios:
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=iOS Simulator,name=iPhone 15 Pro,OS=17.5' build
 	@echo "Built $(call products,platform=iOS Simulator$(comma)name=iPhone 15 Pro$(comma)OS=17.5)/SaltmarshIsles.app"
@@ -57,6 +72,10 @@ help:
 	@echo "make build     Release build of the Mac app into build/Build/Products/Release/"
 	@echo "make run       build, install in ~/Applications/SaltmarshIslesDev and open it"
 	@echo "make dmg       Release disk image into build/SaltmarshIsles-<version>.dmg"
+	@echo "make release-prepare RELEASE_VERSION=x.y.z   update the app version and cut the changelog"
+	@echo "make release-dmg     build, sign, notarize, and verify the universal Mac DMG"
+	@echo "make release-draft   upload the verified DMG to a GitHub release draft"
+	@echo "make release         publish the verified DMG and its version tag on GitHub"
 	@echo "make project   regenerate the Xcode project with xcodegen"
 	@echo "make helpbook  rebuild the Mac help book and its search index"
 	@echo "make dial      the search dial test, as a release build"
