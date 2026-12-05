@@ -43,14 +43,16 @@ targets:
       Release: Config/Signing.xcconfig
     settings:
       base:
-        MARKETING_VERSION: "0.1.0"
+        MARKETING_VERSION: "0.1.1"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: App/Info.plist
-        # The name people see: About, the Mac app menu, the iPhone home screen. The bundle stays SaltmarshIsles.app.
+        # macOS matches the bundle filename before displaying the localized InfoPlist.strings name.
         INFOPLIST_KEY_CFBundleDisplayName: "Saltmarsh Isles"
+        "INFOPLIST_KEY_CFBundleDisplayName[sdk=macosx*]": "SaltmarshIsles"
+        "INFOPLIST_KEY_LSApplicationCategoryType[sdk=macosx*]": "public.app-category.games"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
