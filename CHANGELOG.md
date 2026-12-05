@@ -4,9 +4,15 @@ Record player-facing changes under **Unreleased** as they land. The release work
 
 ## [Unreleased]
 
+## [0.1.1]
+
 ### Changed
 
 - Build, sign, notarize, and publish the Mac release with Make targets.
+
+### Fixed
+
+- Display Saltmarsh Isles with spaces in macOS Apps and categorise it as a game. [#6](https://github.com/psenger/saltmarsh-isles/issues/6)
 
 ## [0.1.0]
 
