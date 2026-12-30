@@ -4,6 +4,18 @@ Record player-facing changes under **Unreleased** as they land. The release work
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Added
+
+- In-app automatic updates for macOS powered by Sparkle 2, with automatic download and install enabled by default, a **Check for Updates…** menu item, a non-modal update banner, and **Settings → Updates** controls. [#8](https://github.com/psenger/saltmarsh-isles/issues/8)
+
+### Changed
+
+- Adopt a root `VERSION` file and `RELEASE_BUMP` workflow for preparing releases, with Sparkle appcast generation and deepest-first helper signing. [#10](https://github.com/psenger/saltmarsh-isles/issues/10)
+- Add GitHub Actions CI for Swift package tests and update contributor, security, and community docs (`CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, and `docs/sparkle-key-backup.md`). [#11](https://github.com/psenger/saltmarsh-isles/issues/11)
+- Move `saltmarsh-isles-spec.md` and `saltmarsh-isles.feature` into `docs/`. [#9](https://github.com/psenger/saltmarsh-isles/issues/9)
+
 ## [0.1.1]
 
 ### Changed
