@@ -143,7 +143,7 @@ make help   # list every make target with a line on what it does
 `make ios` and the UI tests expect the iOS 17.5 simulator runtime with an iPhone 15 Pro. Install it
 from Xcode's **Settings**, then **Components**, or change the destination to a simulator you have.
 `make dmg` makes a Release build for Apple silicon and Intel, signed ad hoc. The version comes from
-`MARKETING_VERSION` in `project.yml`.
+the root [`VERSION`](VERSION) file.
 
 The Xcode project is generated from `project.yml`. After adding or removing files, or changing
 `project.yml`, regenerate it with [XcodeGen](https://github.com/yonaskolb/XcodeGen):

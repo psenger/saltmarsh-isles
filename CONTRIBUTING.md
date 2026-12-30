@@ -333,9 +333,10 @@ checklist) lives in [docs/how-to-deploy-dmg.md](./docs/how-to-deploy-dmg.md).
 ### Summary workflow
 
 1. Add player-facing entries under `## [Unreleased]` in [CHANGELOG.md](./CHANGELOG.md).
-2. Run `make release-prepare RELEASE_VERSION=x.y.z` to bump `MARKETING_VERSION` in `project.yml`,
-   regenerate `SaltmarshIsles.xcodeproj`, and cut the changelog section. Review, test, and merge to
-   `main`.
+2. Run `make release-prepare RELEASE_BUMP=patch|minor|major` (or `RELEASE_VERSION=x.y.z`) to update
+   `VERSION`, sync `MARKETING_VERSION` in `project.yml`, regenerate `SaltmarshIsles.xcodeproj`, and
+   cut the changelog section (auto-generating entries from `git log` if `## [Unreleased]` is empty).
+   Review, test, and merge to `main`.
 3. Build, sign, notarize, and publish from `origin/main` (requires `gh` auth and Keychain signing
    credentials):
 

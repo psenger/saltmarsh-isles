@@ -1,18 +1,44 @@
 #!/bin/bash
 set -euo pipefail
 
-version=${RELEASE_VERSION:-}
-if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  printf '%s\n' 'Set a version with make release-prepare RELEASE_VERSION=x.y.z.' >&2
+current_version=$(tr -d '[:space:]' < VERSION)
+if [[ ! $current_version =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+  printf 'Invalid current VERSION file: %s\n' "$current_version" >&2
+  exit 1
+fi
+cur_major=${BASH_REMATCH[1]}
+cur_minor=${BASH_REMATCH[2]}
+cur_patch=${BASH_REMATCH[3]}
+
+bump=${RELEASE_BUMP:-}
+requested=${RELEASE_VERSION:-}
+
+if [[ -z $bump && ( $requested == patch || $requested == minor || $requested == major ) ]]; then
+  bump=$requested
+  requested=''
+fi
+
+if [[ -n $bump && -n $requested ]]; then
+  printf '%s\n' 'Set either RELEASE_BUMP (patch|minor|major) or RELEASE_VERSION (x.y.z), not both.' >&2
   exit 1
 fi
 
-if grep -Fq "## [$version]" CHANGELOG.md; then
-  if grep -Fq "MARKETING_VERSION: \"$version\"" project.yml; then
-    printf 'Version %s already has a changelog section.\n' "$version"
-    exit 0
-  fi
-  printf 'CHANGELOG.md already has a section for %s.\n' "$version" >&2
+if [[ -n $bump ]]; then
+  case "$bump" in
+    major) version="$((cur_major + 1)).0.0" ;;
+    minor) version="${cur_major}.$((cur_minor + 1)).0" ;;
+    patch) version="${cur_major}.${cur_minor}.$((cur_patch + 1))" ;;
+    *)
+      printf 'Invalid RELEASE_BUMP "%s". Use patch, minor, or major.\n' "$bump" >&2
+      exit 1
+      ;;
+  esac
+else
+  version=$requested
+fi
+
+if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  printf '%s\n' 'Set a version with make release-prepare RELEASE_BUMP=patch|minor|major or RELEASE_VERSION=x.y.z.' >&2
   exit 1
 fi
 
@@ -21,6 +47,7 @@ project_file=SaltmarshIsles.xcodeproj/project.pbxproj
 restore=false
 cleanup() {
   if $restore; then
+    cp "$scratch/VERSION" VERSION
     cp "$scratch/project.yml" project.yml
     cp "$scratch/CHANGELOG.md" CHANGELOG.md
     cp "$scratch/project.pbxproj" "$project_file"
@@ -31,40 +58,116 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-awk -v version="$version" '
-  /^## \[Unreleased\]$/ {
-    if (++sections > 1) exit 2
-    print
-    print ""
-    print "## [" version "]"
-    unreleased = 1
-    next
+cp VERSION "$scratch/VERSION"
+cp project.yml "$scratch/project.yml"
+cp CHANGELOG.md "$scratch/CHANGELOG.md"
+cp "$project_file" "$scratch/project.pbxproj"
+
+sync_project_version() {
+  awk -v version="$version" '
+    /^[[:space:]]*MARKETING_VERSION: "[^"]*"[[:space:]]*$/ {
+      sub(/"[^"]*"/, "\"" version "\"")
+      count++
+    }
+    { print }
+    END { if (count != 1) exit 2 }
+  ' project.yml > "$scratch/next-project" || {
+    printf '%s\n' 'Expected one MARKETING_VERSION in project.yml.' >&2
+    exit 1
   }
+  cp "$scratch/next-project" project.yml
+  make project
+}
+
+# If this exact version is already cut in VERSION and CHANGELOG.md, still re-sync project files.
+if grep -Fq "## [$version]" CHANGELOG.md; then
+  if [[ $current_version == "$version" ]]; then
+    project_version=$(sed -n 's/^[[:space:]]*MARKETING_VERSION: "\([^"]*\)"[[:space:]]*$/\1/p' project.yml)
+    if [[ $project_version != "$version" ]]; then
+      restore=true
+      sync_project_version
+      restore=false
+      printf 'Synced project.yml and Xcode project to %s (VERSION and CHANGELOG.md already contain %s).\n' "$version" "$version"
+    else
+      printf 'Version %s is already prepared in VERSION, project.yml, and CHANGELOG.md.\n' "$version"
+    fi
+    exit 0
+  fi
+  printf 'CHANGELOG.md already has a section for %s.\n' "$version" >&2
+  exit 1
+fi
+
+has_unreleased_entries=false
+if awk '
+  /^## \[Unreleased\]$/ { unreleased = 1; next }
   /^## / { unreleased = 0 }
-  unreleased && /^[[:space:]]*[-*] / { entries++ }
-  { print }
-  END { if (sections != 1 || entries == 0) exit 2 }
-' CHANGELOG.md > "$scratch/next-changelog" || {
-  printf '%s\n' 'Add at least one entry under ## [Unreleased] in CHANGELOG.md.' >&2
-  exit 1
-}
+  unreleased && /^[[:space:]]*[-*] / { found = 1 }
+  END { exit(found ? 0 : 1) }
+' CHANGELOG.md; then
+  has_unreleased_entries=true
+fi
 
-awk -v version="$version" '
-  /^[[:space:]]*MARKETING_VERSION: "[^"]*"[[:space:]]*$/ {
-    sub(/"[^"]*"/, "\"" version "\"")
-    count++
+if $has_unreleased_entries; then
+  awk -v version="$version" '
+    /^## \[Unreleased\]$/ {
+      if (++sections > 1) exit 2
+      print
+      print ""
+      print "## [" version "]"
+      next
+    }
+    { print }
+    END { if (sections != 1) exit 2 }
+  ' CHANGELOG.md > "$scratch/next-changelog" || {
+    printf '%s\n' 'CHANGELOG.md must contain exactly one ## [Unreleased] heading.' >&2
+    exit 1
   }
-  { print }
-  END { if (count != 1) exit 2 }
-' project.yml > "$scratch/next-project" || {
-  printf '%s\n' 'Expected one MARKETING_VERSION in project.yml.' >&2
-  exit 1
-}
+else
+  last_tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+  if [[ -n $last_tag ]]; then
+    log_range="${last_tag}..HEAD"
+  else
+    log_range="HEAD"
+  fi
 
-cp project.yml CHANGELOG.md "$project_file" "$scratch/"
+  git log "$log_range" --no-merges --pretty=format:'- %s' \
+    | grep -vE '^- (Prepare release |first commit$)' \
+    > "$scratch/auto-notes.txt" || true
+
+  if [[ ! -s "$scratch/auto-notes.txt" ]]; then
+    printf '%s\n' 'No commits found to generate changelog notes. Add at least one entry under ## [Unreleased] in CHANGELOG.md.' >&2
+    exit 1
+  fi
+
+  awk -v version="$version" -v notes_file="$scratch/auto-notes.txt" '
+    /^## \[Unreleased\]$/ {
+      if (++sections > 1) exit 2
+      print
+      print ""
+      print "## [" version "]"
+      print ""
+      while ((getline line < notes_file) > 0) {
+        print line
+      }
+      close(notes_file)
+      next
+    }
+    { print }
+    END { if (sections != 1) exit 2 }
+  ' CHANGELOG.md > "$scratch/next-changelog" || {
+    printf '%s\n' 'CHANGELOG.md must contain exactly one ## [Unreleased] heading.' >&2
+    exit 1
+  }
+fi
+
 restore=true
-cp "$scratch/next-project" project.yml
+printf '%s\n' "$version" > VERSION
 cp "$scratch/next-changelog" CHANGELOG.md
-make project
+sync_project_version
 restore=false
-printf 'Prepared %s in project.yml, the Xcode project, and CHANGELOG.md.\n' "$version"
+
+if $has_unreleased_entries; then
+  printf 'Prepared %s in VERSION, project.yml, the Xcode project, and CHANGELOG.md.\n' "$version"
+else
+  printf 'Prepared %s in VERSION, auto-generated CHANGELOG.md from git log, and synced project.yml and the Xcode project.\n' "$version"
+fi
