@@ -117,7 +117,7 @@ first player to reach 10 points on their own turn wins.
 - **Development cards:** a deck of 25 holds Knight, Victory point, Road crew, Bumper harvest and
   Corner the market cards.
 
-The app's help covers all of this, and the [build spec](saltmarsh-isles-spec.md) has the exact rules.
+The app's help covers all of this, and the [build spec](docs/saltmarsh-isles-spec.md) has the exact rules.
 
 ## Status
 
@@ -169,7 +169,7 @@ swift test
 ```
 
 This runs the engine, AI and game tests, plus every scenario in
-[`saltmarsh-isles.feature`](saltmarsh-isles.feature). That file describes each player interaction
+[`docs/saltmarsh-isles.feature`](docs/saltmarsh-isles.feature). That file describes each player interaction
 in plain Given/When/Then language, and the test suite executes it directly.
 
 To run the UI tests on the iPhone simulator:
@@ -215,8 +215,8 @@ flowchart TD
 | `Sources/SaltmarshGame/` | The game layer between the engine and the screen, including the help text. |
 | `Sources/SaltmarshTestSupport/` | State helpers and seeded game builders shared by the tests. |
 | `Tests/` | Engine, AI, game and Gherkin tests. |
-| `saltmarsh-isles-spec.md` | The build spec: rules, data model, UI, AI plan and test checklist. |
-| `saltmarsh-isles.feature` | Gherkin scenarios for every player interaction. |
+| `docs/saltmarsh-isles-spec.md` | The build spec: rules, data model, UI, AI plan and test checklist. |
+| `docs/saltmarsh-isles.feature` | Gherkin scenarios for every player interaction. |
 | `Config/` | Signing settings. Your own team goes in the untracked `Config/Local.xcconfig`. |
 | `docs/images/` | Screenshots used in this README. |
 | `docs/game-log.md` | The game log: every line type, the board numbering, and how to replay a game from it. |
@@ -265,6 +265,6 @@ toolchain, how the tests and the Gherkin scenarios fit together, and the commit 
 
 **A pass-and-play island board game, written natively for Apple devices.**
 
-[Build spec](saltmarsh-isles-spec.md) • [Scenarios](saltmarsh-isles.feature) • [Report a bug](https://github.com/psenger/saltmarsh-isles/issues/new?template=bug_report.yml) • [Request a feature](https://github.com/psenger/saltmarsh-isles/issues/new?template=feature_request.yml)
+[Build spec](docs/saltmarsh-isles-spec.md) • [Scenarios](docs/saltmarsh-isles.feature) • [Report a bug](https://github.com/psenger/saltmarsh-isles/issues/new?template=bug_report.yml) • [Request a feature](https://github.com/psenger/saltmarsh-isles/issues/new?template=feature_request.yml)
 
 </div>

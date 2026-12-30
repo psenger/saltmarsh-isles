@@ -12,7 +12,7 @@ decision.
 
 Two rules hold for every line:
 
-- A line's wording is exact and pinned by the scenarios in `saltmarsh-isles.feature`; the replay parser
+- A line's wording is exact and pinned by the scenarios in `docs/saltmarsh-isles.feature`; the replay parser
   matches it literally.
 - Resources are always listed in the order timber, clay, wool, grain, ore, as `2 timber, 1 ore`.
 

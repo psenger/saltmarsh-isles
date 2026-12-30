@@ -5,7 +5,7 @@ import SaltmarshEngine
 
 @Suite struct ParserTests {
     static let featurePath = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("saltmarsh-isles.feature").path
+        .appendingPathComponent("docs/saltmarsh-isles.feature").path
 
     @Test func parsesTheRealFile() throws {
         let feature = try GherkinParser.parse(try String(contentsOfFile: Self.featurePath, encoding: .utf8))
