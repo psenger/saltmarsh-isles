@@ -1,116 +1,298 @@
 # Contributing to Saltmarsh Isles
 
-Thanks for your interest. Bug reports, rule corrections, screen polish and new features are all
-welcome. This guide covers how to set up, how the tests and the Gherkin scenarios fit together,
-and what a good pull request looks like here.
+Thanks for your interest. Bug reports, rule corrections, screen polish, and new features are all
+welcome. This guide is the operational contract for both **human developers** and **AI coding
+agents** — from raising an issue to shipping a signed Mac release.
 
-## Ways to help
+- Project overview and install: [README.md](./README.md)
+- Release history: [CHANGELOG.md](./CHANGELOG.md)
+- Mac release runbook: [docs/how-to-deploy-dmg.md](./docs/how-to-deploy-dmg.md)
+- License: [LICENSE](./LICENSE) (MIT)
 
-- **Report a bug** with the [bug report form](https://github.com/psenger/saltmarsh-isles/issues/new?template=bug_report.yml). Steps to
-  reproduce and the game's log are the two things that matter most: start the game with Turn on logs ticked,
-  then tap Copy log in the Log tab and paste it into the report.
-- **Suggest a feature** with the [feature request form](https://github.com/psenger/saltmarsh-isles/issues/new?template=feature_request.yml).
-- **Fix something small.** Typos, a wrong cost in a label, a missing accessibility label: open a
-  pull request straight away.
-- **Change the rules or add a feature.** Open an issue first so we can agree on the behaviour
-  before you write it. Rule changes touch the spec, the scenarios and the engine together, and
-  it is cheaper to talk before all three move.
+`SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, and `AGENTS.md` are not yet in this
+repository (tracked in [issue #11](https://github.com/psenger/saltmarsh-isles/issues/11)).
 
-## Setting up
+## Raising issues and logging bugs
 
-You need a Mac with Xcode 26 or later, because the app icon uses the `.icon` format. The project is
-tested with Xcode 27.2.
+Use the repository's issue forms in [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/). Do not
+report security vulnerabilities in a public issue — contact the repository owner privately until a
+`SECURITY.md` policy is published.
+
+### Logging a bug
+
+Use [`.github/ISSUE_TEMPLATE/bug_report.yml`](./.github/ISSUE_TEMPLATE/bug_report.yml). Include:
+
+- What happened and what you expected
+- Minimal steps to reproduce (name seats by colour: Crimson, Cobalt, Amber, Ivory)
+- Game setup (player count, AI seats, and turn phase)
+- Platform (iPhone, iPad, Mac, `swift test`, or Xcode build), OS/Xcode versions, and commit hash
+- Game log lines from the Log tab (tick **Turn on logs**, then tap **Copy log**), screenshots, or a
+  saved game
+
+If the bug involves a rule, check [saltmarsh-isles-spec.md](./saltmarsh-isles-spec.md) first — it is
+the source of truth for how the game plays.
+
+### Requesting a new feature
+
+Open a feature request with
+[`.github/ISSUE_TEMPLATE/feature_request.yml`](./.github/ISSUE_TEMPLATE/feature_request.yml) before
+implementing rule changes or larger features. Include:
+
+- Problem statement (what is awkward, missing, or slow at the table)
+- Proposed behaviour or change
+- Game area, affected platforms, and whether the rules change
+- Alternatives or workarounds considered
+
+## Feature and bug workflow
+
+```mermaid
+flowchart LR
+  A["Open issue (feature or bug)"] --> B["Agree on scope and rules"]
+  B --> C["Cut branch from main"]
+  C --> D["Spec / failing test + change"]
+  D --> E["Local tests pass"]
+  E --> F["Open PR linking issue"]
+  F --> G["1 approving review"]
+  G --> H["Merge & release via make"]
+```
+
+### New feature or rule change
+
+1. Open an issue describing the problem and expected behaviour so we can agree before code, spec,
+   and scenarios all move together.
+2. Branch from an up-to-date `main` (see [Branching strategy](#branching-strategy)).
+3. Update [saltmarsh-isles-spec.md](./saltmarsh-isles-spec.md),
+   [saltmarsh-isles.feature](./saltmarsh-isles.feature), tests, and code together.
+4. Run local verification, update [CHANGELOG.md](./CHANGELOG.md) under **Unreleased** for
+   player-facing changes, and open a PR linking the issue (`Closes #<n>` or `Refs #<n>`).
+5. Address review feedback and wait for the required approval before merging.
+
+### Bug fix
+
+1. Confirm a bug issue exists (or open one with reproduction steps and game logs).
+2. Reproduce the failure — preferably with a failing unit test or Gherkin scenario first.
+3. Branch from `main`, apply the minimal fix, and verify the full test suite passes.
+4. Open a PR linking the issue (`Fixes #<n>`). Small fixes (typos, a wrong cost in a label, a
+   missing accessibility label) can go straight to a PR, though all changes still merge through a
+   reviewed PR because `main` is protected by a ruleset.
+
+Note: `.github/CODEOWNERS` is not yet configured; PR reviews currently require 1 approving review
+from a repository contributor (repository admins can bypass the ruleset).
+
+## Branching strategy
+
+**Model:** **GitHub Flow** — `main` is the single long-lived branch. All changes land through
+short-lived topic branches and pull requests. There are no `develop` or long-lived release branches.
+
+These settings match the live GitHub repository and the active `default-branch-protection` ruleset
+(ID `26669899`):
+
+| Setting | Value |
+|---|---|
+| Default branch | `main` |
+| Direct pushes / force-pushes | Blocked on `main` (`non_fast_forward`, `deletion` rules) |
+| Pull request required | Yes — `1` approving review required |
+| Dismiss stale reviews on push | Yes |
+| Extra approval for unattributed changes | Yes |
+| Require CODEOWNERS review | No (`.github/CODEOWNERS` not yet added) |
+| Required status checks | None required in ruleset yet (CI workflow [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs `swift test` on PRs and pushes to `main`) |
+| Allowed merge methods | `merge`, `squash`, `rebase` (all enabled) |
+| Delete branch on merge | No (`deleteBranchOnMerge: false`) |
+| Bypass actors | Repository Admin role (`always`) |
+
+### How to cut a branch
+
+Always branch from an up-to-date `main`:
+
+```bash
+git checkout main
+git pull origin main
+git checkout -b fix/42-short-slug
+```
+
+Include the issue number when one exists. Delete merged branches manually if you want to keep the
+branch list tidy, since GitHub does not auto-delete them on merge.
+
+### Branch naming
+
+Observed prefixes in repository history:
+
+| Prefix | Use for | Example |
+|---|---|---|
+| `feature/` | New features | `feature/3-click-sounds-signed-dmg` |
+| `fix/` | Bug fixes | `fix/6-macos-apps-discovery` |
+| `hotfix/` | Urgent fixes | `hotfix/1-ai-play-quality` |
+| `chore/` | Tooling, release automation, maintenance | `chore/mac-release-automation` |
+| `docs/` | Documentation only | `docs/11-update-contributing` |
+
+### Commit conventions
+
+Follow the Conventional Commits format used in the history:
+
+```text
+feat(app): animate rolls and payouts, show awards, and explain a grey Offer
+fix(app): grey the Give and Get labels on a disabled trade row
+test(gherkin): feature file parser and step registry
+docs: rewrite the README for the native app
+build: automate signed Mac releases
+chore: ignore the superpowers working files
+```
+
+- **Types:** `feat`, `fix`, `test`, `docs`, `chore`, `build`
+- **Scopes (optional):** `engine`, `ai`, `game`, `app`, `gherkin`, `ui`
+- Write the subject in the imperative, lower case, with no trailing full stop. Say what changed for
+  the player or reader, not which files moved.
+
+## Getting started with development
+
+### Prerequisites
+
+- macOS with **Xcode 26 or later** (the app icon uses the `.icon` format). Tested with Xcode 27.2.
+- Swift 6 (bundled with Xcode; strict concurrency is set to `complete`).
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) — only needed when
+  adding/moving/deleting files under `App/` or `AppUITests/`, or editing `project.yml`.
+- iOS 17.5 simulator runtime with iPhone 15 Pro (for `make ios` and UI tests).
+- GitHub CLI (`gh`) and an Apple Developer ID certificate — only needed for publishing signed Mac
+  releases.
+
+### Local setup
 
 ```bash
 git clone https://github.com/psenger/saltmarsh-isles.git
 cd saltmarsh-isles
-swift test                      # engine, AI, game and Gherkin tests, no Xcode project needed
+swift test                      # engine, AI, game, and Gherkin tests (no Xcode project needed)
 open SaltmarshIsles.xcodeproj   # run the app from Xcode
-make help                       # list every make target with a line on what it does
+make help                       # list every make target
 ```
 
-The Xcode project is generated from `project.yml`. If you add, move or delete a file under
-`App/` or `AppUITests/`, or edit `project.yml`, regenerate it and commit the result:
+Two extra setup notes:
 
-```bash
-brew install xcodegen
-make project
-```
+- **Real iPhone or iPad:** add your signing team in `Config/Local.xcconfig` (gitignored). See
+  [README.md — iPhone and iPad](./README.md#iphone-and-ipad).
+- **Xcode project regeneration:** run `make project` and commit the updated
+  `SaltmarshIsles.xcodeproj` after changing `project.yml` or adding/moving/deleting files under
+  `App/` or `AppUITests/`. Files under `Sources/` and `Tests/` are picked up by Swift Package
+  Manager automatically.
+- **Help book:** after editing rules text in `Sources/SaltmarshGame/Help.swift`, run
+  `make helpbook` to rebuild `App/SaltmarshIsles.help` and its search indexes.
 
-Files under `Sources/` and `Tests/` are picked up by Swift Package Manager automatically, so they
-need no regeneration.
+### Build outputs
 
-Two more things to know when you build:
-
-- Running on a real iPhone or iPad needs your own signing team in `Config/Local.xcconfig`. The
-  README's [iPhone and iPad](README.md#iphone-and-ipad) section walks through it.
-- After changing the rules text in `Sources/SaltmarshGame/Help.swift`, run `make helpbook` to rebuild
-  the Mac help book and its search index.
-
-### Where builds go
-
-Each build target prints where it put its output as its last line.
+Each Make target prints where it wrote its output as its last line:
 
 | Target | Output |
 |---|---|
-| `make mac` | Debug app in Xcode's DerivedData: `~/Library/Developer/Xcode/DerivedData/SaltmarshIsles-<hash>/Build/Products/Debug/` |
+| `make mac` | Debug app in `~/Library/Developer/Xcode/DerivedData/SaltmarshIsles-<hash>/Build/Products/Debug/` |
 | `make ios` | Debug app in the same DerivedData folder, under `Build/Products/Debug-iphonesimulator/` |
 | `make build` | Release app in `build/Build/Products/Release/` |
-| `make run` | the `make build` app, copied to `~/Applications/SaltmarshIslesDev/` and opened |
-| `make dmg` | `build/SaltmarshIsles-<version>.dmg`, built from `build/release/` |
+| `make run` | `make build` app copied to `~/Applications/SaltmarshIslesDev/` and opened |
+| `make dmg` | Ad hoc signed Release DMG at `build/SaltmarshIsles-<version>.dmg` |
 | `swift test`, `make dial`, `make bench` | Swift Package Manager's `.build/` |
 
-`make clean` removes all of these except the copy in `~/Applications/SaltmarshIslesDev/`.
+`make clean` removes `build/`, `.build/`, and this project's DerivedData (not
+`~/Applications/SaltmarshIslesDev/`).
 
-## How the code is laid out
+## Agentic SDLC
 
-The [README's architecture section](README.md#architecture) has the map. The rules that matter
-when you change things:
+This repository uses [OpenSpec](./openspec/config.yaml) for structured AI-assisted planning and
+change tracking. No root `AGENTS.md` or `CLAUDE.md` file exists yet (tracked in
+[issue #11](https://github.com/psenger/saltmarsh-isles/issues/11)).
 
-- **The engine has no UI code.** `Sources/SaltmarshEngine/` is pure Swift. If you find yourself
-  importing SwiftUI there, the change belongs in `SaltmarshGame` or `App/`.
-- **The engine is the only place rules live.** Screens and opponents ask the engine what is legal.
-  They never work it out themselves.
-- **Opponents see only their own seat.** An AI receives a `PlayerView`, never the full
-  `GameState`. Do not widen that view to make an opponent smarter.
-- **The spec is the source of truth for the rules.** If a change alters how the game plays,
-  update `saltmarsh-isles-spec.md` in the same pull request.
-- **The log is a replay contract.** A game must rebuild from its log alone (`LogReplayTests`). If you add
-  or change a log line, keep every state change and random outcome in it, update the scenario that pins
-  the wording, and update `docs/game-log.md`.
+- **Committed OpenSpec files:** `openspec/config.yaml`, `openspec/specs/`, and
+  `openspec/changes/<change>/` (e.g. `openspec/changes/ai-play-quality/`).
+- **Local agent working files (gitignored):** `.claude/`, `.superpowers/`, and `docs/superpowers/`.
+  (`.agents/skills/` holds local OpenSpec skill files and is currently untracked.)
+- **Workflow phases:** Open/align issue → explore/propose/design in `openspec/changes/` (for larger
+  changes) → implement with tests → run verification gates → open PR → human review & merge.
+- **Autonomous actions:** reading the repo, drafting specs or OpenSpec proposals, writing tests and
+  code on a topic branch, running local test suites, opening issues/PRs.
+- **Human-gated actions:** agreeing on rule changes, adding package dependencies, changing release
+  signing/notarization configuration, approving/merging PRs, and publishing GitHub Releases.
 
-## Tests and scenarios
+## Specs and artifacts
 
-Every change to behaviour needs a test. There are two kinds.
+| Artifact type | Location | Naming convention | Committed? |
+|---|---|---|---|
+| Game rules & build spec | `saltmarsh-isles-spec.md` | Fixed root filename | Yes |
+| Gherkin acceptance scenarios | `saltmarsh-isles.feature` | Fixed root filename | Yes |
+| OpenSpec change proposals & tasks | `openspec/changes/<slug>/` | `kebab-case` directory | Yes |
+| Archived OpenSpec changes | `openspec/changes/archive/` | OpenSpec archive layout | Yes |
+| Game log replay contract | `docs/game-log.md` | `kebab-case.md` | Yes |
+| Mac release runbook | `docs/how-to-deploy-dmg.md` | `kebab-case.md` | Yes |
+| README screenshots | `docs/images/` | `kebab-case.png` | Yes |
+| Local agent plans & handoffs | `docs/superpowers/`, `.superpowers/`, `.claude/` | Tool-managed | No (gitignored) |
+| Build, test, and DMG outputs | `build/`, `.build/`, `TestResults/`, `*.xcresult`, `*.dmg` | Tool-managed | No (gitignored) |
+| Local signing config | `Config/Local.xcconfig` | Fixed filename | No (gitignored) |
 
-**Unit tests** live in `Tests/EngineTests`, `Tests/AITests` and `Tests/GameTests`, and use
-Swift Testing (`@Test`, `#expect`). Seeded boards and state helpers for setting up a position are
-in `Sources/SaltmarshTestSupport/`. Reach for those before hand-building a `GameState`.
+**Lifecycle:** draft (in an issue or `openspec/changes/<slug>/`) → agreed/approved → implemented
+(code, tests, and `saltmarsh-isles-spec.md` updated in the same PR) → archived
+(`openspec/changes/archive/`).
 
-**Scenarios** live in `saltmarsh-isles.feature`. The file describes every player interaction in
-Given/When/Then, grouped under a `Rule:` per area of the game, and the test suite runs it directly.
-Anything a player can see or do should have a scenario. To add one:
+Note: open [issue #9](https://github.com/psenger/saltmarsh-isles/issues/9) proposes moving
+`saltmarsh-isles-spec.md` and `saltmarsh-isles.feature` into `docs/`.
 
-1. Write the scenario under the right `Rule:` block. Use the seat colours Crimson, Cobalt, Amber
-   and Ivory, and write "taps" for a click or a tap.
-2. Run `swift test --filter GherkinTests`. An unmatched step fails with the line number.
-3. If a step is new, register it in the matching file under `Tests/GherkinTests/Steps/` with
-   `r.given`, `r.when` or `r.then`. Reuse an existing pattern when one says the same thing.
-4. A new `Steps/*.swift` file also needs its `register…` function added to `StepLibrary.groups`.
-5. Tag a scenario `@ui` only when it needs the running app. Those run from `AppUITests` on the
-   simulator, not from `swift test`.
+## Documentation layout and naming conventions
 
-Run everything before you push:
+| Path | Purpose | Naming rule |
+|---|---|---|
+| `README.md` | Project overview, install, rules summary, architecture map | Fixed root filename |
+| `CONTRIBUTING.md` | Contributor and AI agent workflow (this file) | Fixed root filename |
+| `CHANGELOG.md` | Player-facing release notes (`## [Unreleased]` → `## [x.y.z]`) | Fixed root filename |
+| `docs/*.md` | Deep reference docs and operational runbooks | `kebab-case.md` |
+| `docs/images/` | Screenshots embedded in `README.md` | `kebab-case.png` |
 
-```bash
-swift test
-```
+Keep each topic in a single source of truth — link to `README.md`, `CHANGELOG.md`,
+`docs/game-log.md`, or `docs/how-to-deploy-dmg.md` instead of duplicating them here. Write headings
+in sentence case and use plain words over jargon. If a stanza in `CONTRIBUTING.md` grows beyond a
+short summary (~40–60 lines), extract it to `docs/<topic>.md` and link to it.
 
-One test only runs as a release build, because a searched game takes seconds in debug: `make dial`
-plays forty seeded games of a small-budget Captain against Mate. Run it when you touch the search or the
-evaluator. `make bench BENCH_ARGS="--fast --games 4"` prints the level-versus-level win table.
+## Architecture rules that affect changes
 
-The UI tests, when you touched a screen:
+The [README architecture section](./README.md#architecture) maps the modules. Keep these rules in
+mind:
+
+- **The engine has no UI code.** `Sources/SaltmarshEngine/` is pure Swift. Put SwiftUI changes in
+  `SaltmarshGame` or `App/`.
+- **The engine is the only place rules live.** Screens and AI opponents ask the engine what is
+  legal; they never compute legality themselves.
+- **Opponents see only their own seat.** An AI receives a `PlayerView`, never the full `GameState`.
+- **The spec is the source of truth for the rules.** Update `saltmarsh-isles-spec.md` in the same
+  PR when gameplay changes.
+- **The log is a replay contract.** A game must rebuild from its log alone (`LogReplayTests`). When
+  changing a log line, update the scenario that pins its wording and [docs/game-log.md](./docs/game-log.md).
+- **UI copy and accessibility:** keep status, header, and button strings in
+  `Sources/SaltmarshGame/Strings.swift`, matching `saltmarsh-isles.feature` word for word. Respect
+  Reduce Motion in animations.
+- **No new dependencies without an issue first.** The Swift package currently has none.
+
+## Testing, quality gates, and Definition of Done
+
+### Testing approach
+
+Every behaviour change needs a test:
+
+- **Unit tests (Swift Testing: `@Test`, `#expect`)** live in `Tests/EngineTests`, `Tests/AITests`,
+  and `Tests/GameTests`. Reuse seeded boards and helpers in `Sources/SaltmarshTestSupport/` before
+  hand-building a `GameState`.
+- **BDD acceptance scenarios** live in [saltmarsh-isles.feature](./saltmarsh-isles.feature) under
+  `Rule:` blocks. Use seat colours Crimson, Cobalt, Amber, and Ivory, and write "taps" for clicks
+  or taps. Run `swift test --filter GherkinTests`; register new steps in `Tests/GherkinTests/Steps/`
+  (and add any new `Steps/*.swift` file's `register…` function to `StepLibrary.groups`). Tag a
+  scenario `@ui` only when it needs the running app.
+- **UI tests (XCUITest)** live in `AppUITests/` and run on the iOS simulator or Mac.
+
+### Quality gates
+
+| Gate | Local command | Enforced in CI? |
+|---|---|---|
+| Package tests (engine, AI, game, Gherkin) | `swift test` | Runs in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) (`Swift package tests` on `macos-latest`) |
+| AI search dial test (release build) | `make dial` | No (local only — manual pre-PR check for AI search/evaluator changes) |
+| AI benchmark (optional spot check) | `make bench BENCH_ARGS="--fast --games 4"` | No (local only — manual pre-PR check for AI tuning) |
+| iOS UI tests (when touching screens) | See command below | Not yet |
+| Full package + Mac Xcode test scheme | `make test` | Not yet |
+| Warning-free Swift 6 strict concurrency build | `swift test` / `make mac` | Built as part of `swift test` in CI |
+
+Run the iOS UI tests when you touch a screen:
 
 ```bash
 xcodebuild test -project SaltmarshIsles.xcodeproj -scheme SaltmarshIsles \
@@ -118,56 +300,62 @@ xcodebuild test -project SaltmarshIsles.xcodeproj -scheme SaltmarshIsles \
   -only-testing:AppUITests
 ```
 
-`make test` runs the package tests and then the full scheme on the Mac. The Mac UI runner can stop
-with "Authentication cancelled" unless you are there to approve its prompt.
+Note: `make test` runs `swift test` then the full scheme on macOS. The Mac UI test runner can stop
+with `"Authentication cancelled"` unless someone is present to approve its prompt. Long-running AI
+simulations, benchmarks, and release-mode tournaments (`make dial`, `make bench`) are strictly local
+and intentionally excluded from CI; run `make dial` manually before opening a PR when touching AI
+search or evaluation.
 
-## Code style
+### Definition of Done (DoD)
 
-- Swift 6 with strict concurrency set to complete. Keep the build free of warnings.
-- Match the surrounding code. Small extensions per concern (`Engine+Trade.swift`,
-  `Engine+Awards.swift`) rather than one long file.
-- No new dependencies without an issue first. The package currently has none.
-- Status, header and button text lives in `Sources/SaltmarshGame/Strings.swift`, not inline in
-  views, and its wording matches the feature file word for word. Change both together.
-- Animations must respect Reduce Motion. Check the existing views for the pattern.
+Before requesting review or merging:
 
-## Commits
+- [ ] Linked issue describes the problem/acceptance criteria (for features or rule changes)
+- [ ] Changes are surgical and scoped strictly to the linked issue (no unrelated edits)
+- [ ] **All** test suites pass — `swift test` (plus UI tests for screen changes and `make dial` for
+      AI search/evaluator changes), with a failing test/scenario reproducing bugs first where possible
+- [ ] Zero new warnings under Swift 6 strict concurrency (`complete`)
+- [ ] `saltmarsh-isles-spec.md`, `saltmarsh-isles.feature`, `README.md`, `docs/game-log.md`, and
+      `CHANGELOG.md` (**Unreleased**) are updated where behaviour, copy, or interfaces changed
+- [ ] Screen changes include screenshots from both an iPhone and a Mac
+- [ ] Regenerated `SaltmarshIsles.xcodeproj` committed if `make project` was run, and help book
+      rebuilt if `Sources/SaltmarshGame/Help.swift` changed
+- [ ] No unintended files, secrets, or gitignored scratch artifacts included
+- [ ] Required approving review obtained
 
-Commit messages follow the Conventional Commits shape already in the history:
+## Deployment, artifact storage, and distribution
 
-```
-feat(app): animate rolls and payouts, show awards, and explain a grey Offer
-fix(app): grey the Give and Get labels on a disabled trade row
-test(gherkin): feature file parser and step registry
-docs: rewrite the README for the native app
-chore: ignore the superpowers working files
-```
+Releases are built, signed, notarized, and published from a Mac using Make targets backed by
+`scripts/prepare-release.sh` and `scripts/release-mac.sh`. There is no automated GitHub Actions
+release pipeline.
 
-Types in use: `feat`, `fix`, `test`, `docs`, `chore`. Scopes in use: `engine`, `ai`, `game`,
-`app`, `gherkin`, `ui`. Write the subject in the imperative, lower case, no full stop.
-Say what changed for the player or the reader, not which files moved.
+Full setup (Developer ID Application certificate, `saltmarsh-notary` Keychain profile, verification
+checklist) lives in [docs/how-to-deploy-dmg.md](./docs/how-to-deploy-dmg.md).
 
-## Pull requests
+### Summary workflow
 
-- Branch from `main`. One change per pull request.
-- Say what the player sees differently, and link the issue if there is one.
-- `swift test` passes, and the UI tests pass if you touched a screen.
-- A screen change includes a screenshot from an iPhone and from a Mac. Both layouts matter.
-- If behaviour changed, the scenario, the spec and the README's rules section agree with the code.
-- Record player-facing changes under **Unreleased** in [CHANGELOG.md](CHANGELOG.md). Those entries become release notes when a version is prepared.
-- If you ran `make project`, the regenerated `.xcodeproj` is in the commit.
+1. Add player-facing entries under `## [Unreleased]` in [CHANGELOG.md](./CHANGELOG.md).
+2. Run `make release-prepare RELEASE_VERSION=x.y.z` to bump `MARKETING_VERSION` in `project.yml`,
+   regenerate `SaltmarshIsles.xcodeproj`, and cut the changelog section. Review, test, and merge to
+   `main`.
+3. Build, sign, notarize, and publish from `origin/main` (requires `gh` auth and Keychain signing
+   credentials):
 
-Reviews aim to be prompt and specific. Expect questions about rules edge cases. The engine has
-an invariant check that `InvariantTests` runs over whole played games, so a wrong ruling tends
-to surface there rather than in the change itself.
+| Command | Result |
+|---|---|
+| `make release-dmg` | Builds universal (`arm64` + `x86_64`) app, signs app and DMG, notarizes, staples, and verifies locally |
+| `make release-draft` | Builds and verifies the DMG, then attaches it to a GitHub Release draft |
+| `make release` | Verifies the draft download, publishes the release and `v<version>` tag, and re-verifies the published DMG |
 
-## Writing docs
+### Artifact storage and distribution
 
-Headings in sentence case. Plain words over jargon. Describe what the game does, not what the
-code is called, unless the reader has to go and find it. The README and the spec follow this
-voice, so read a section of either before adding to them.
+| Artifact | Built by | Stored in | Distributed via |
+|---|---|---|---|
+| `SaltmarshIsles-<version>.dmg` (signed, notarized, universal macOS 14+) | `scripts/release-mac.sh` | GitHub Releases (`psenger/saltmarsh-isles`) | Direct download from [Releases](https://github.com/psenger/saltmarsh-isles/releases) |
+| Local release working artifacts & notary receipt | `scripts/release-mac.sh` | `build/distribution/v<version>/<commit>/` (gitignored) | Local only |
+| iOS / iPadOS app | Xcode | Not distributed centrally | Build from source with Xcode (see [README.md](./README.md#iphone-and-ipad)) |
 
 ## License
 
-By contributing you agree that your work is released under the [MIT License](LICENSE) that covers
+By contributing, you agree that your work is released under the [MIT License](./LICENSE) that covers
 the rest of the project.
