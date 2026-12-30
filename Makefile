@@ -2,10 +2,10 @@
 
 PROJECT = SaltmarshIsles.xcodeproj
 SCHEME = SaltmarshIsles
-VERSION = $(shell sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
+VERSION = $(shell tr -d '[:space:]' < VERSION)
 RELEASE_REF ?= origin/main
 NOTARY_PROFILE ?= saltmarsh-notary
-export RELEASE_VERSION RELEASE_REF NOTARY_PROFILE NOTARY_KEYCHAIN SIGNING_IDENTITY
+export RELEASE_VERSION RELEASE_BUMP RELEASE_REF NOTARY_PROFILE NOTARY_KEYCHAIN SIGNING_IDENTITY
 
 comma := ,
 
@@ -72,7 +72,8 @@ help:
 	@echo "make build     Release build of the Mac app into build/Build/Products/Release/"
 	@echo "make run       build, install in ~/Applications/SaltmarshIslesDev and open it"
 	@echo "make dmg       Release disk image into build/SaltmarshIsles-<version>.dmg"
-	@echo "make release-prepare RELEASE_VERSION=x.y.z   update the app version and cut the changelog"
+	@echo "make release-prepare RELEASE_BUMP=patch|minor|major  bump VERSION, sync project, and cut the changelog"
+	@echo "make release-prepare RELEASE_VERSION=x.y.z           set explicit VERSION, sync project, and cut the changelog"
 	@echo "make release-dmg     build, sign, notarize, and verify the universal Mac DMG"
 	@echo "make release-draft   upload the verified DMG to a GitHub release draft"
 	@echo "make release         publish the verified DMG and its version tag on GitHub"

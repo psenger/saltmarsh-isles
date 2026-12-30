@@ -24,8 +24,10 @@ commit=$(git rev-parse --verify --end-of-options "$ref^{commit}")
 if [[ $action != dmg ]]; then
   git merge-base --is-ancestor "$commit" origin/main || die "Release commit $commit has not been merged to origin/main."
 fi
-version=$(git show "$commit:project.yml" | sed -n 's/^[[:space:]]*MARKETING_VERSION: "\([^"]*\)"[[:space:]]*$/\1/p')
-[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Invalid MARKETING_VERSION at $commit."
+version=$(git show "$commit:VERSION" | tr -d '[:space:]')
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Invalid VERSION at $commit."
+project_version=$(git show "$commit:project.yml" | sed -n 's/^[[:space:]]*MARKETING_VERSION: "\([^"]*\)"[[:space:]]*$/\1/p')
+[[ $project_version == "$version" ]] || die "project.yml MARKETING_VERSION ($project_version) does not match VERSION ($version) at $commit."
 tag=v$version
 asset=SaltmarshIsles-$version.dmg
 release_dir="$root/build/distribution/$tag/$commit"

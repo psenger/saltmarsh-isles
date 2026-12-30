@@ -34,14 +34,22 @@ Enter the app-specific password at the secure prompt. `notarytool` stores the cr
 
 ## Prepare a version
 
-Add player-facing changes under `## [Unreleased]` as they land. To prepare the next version, run `make release-prepare` with that version. It updates `MARKETING_VERSION` in `project.yml`, regenerates `SaltmarshIsles.xcodeproj`, and moves the notes to a versioned section. Review, test, and merge those changes to `main` before publishing. [Changelog](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md#pull-requests)
+The root `VERSION` file is the single source of truth for the release version (`X.Y.Z`, no `v` prefix).
+
+Add player-facing changes under `## [Unreleased]` as they land. To prepare the next version, run `make release-prepare` with either a SemVer bump (`RELEASE_BUMP=patch|minor|major`) or an explicit version (`RELEASE_VERSION=x.y.z`). It updates `VERSION`, syncs `MARKETING_VERSION` in `project.yml`, regenerates `SaltmarshIsles.xcodeproj`, and cuts the changelog section (auto-generating bullet entries from `git log` since the previous `v*` tag when `## [Unreleased]` is empty). Review, test, and merge those changes to `main` before publishing. [Changelog](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md#pull-requests)
 
 ```bash
-make release-prepare RELEASE_VERSION=0.2.0
+make release-prepare RELEASE_BUMP=patch
 swift test
 ```
 
-Version `0.1.1` is already set in the project and has a changelog section. Publish targets fetch `origin/main` by default. Set `RELEASE_REF` to the exact commit SHA to resume a draft from an earlier commit.
+Or set an explicit version:
+
+```bash
+make release-prepare RELEASE_VERSION=0.2.0
+```
+
+Version `0.1.1` is already set in `VERSION`, `project.yml`, and `CHANGELOG.md`. Publish targets fetch `origin/main` by default. Set `RELEASE_REF` to the exact commit SHA to resume a draft from an earlier commit.
 
 ## Build and publish the Mac release
 
