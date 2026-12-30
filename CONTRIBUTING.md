@@ -95,7 +95,7 @@ These settings match the live GitHub repository and the active `default-branch-p
 | Dismiss stale reviews on push | Yes |
 | Extra approval for unattributed changes | Yes |
 | Require CODEOWNERS review | No (`.github/CODEOWNERS` not yet added) |
-| Required status checks | None (no GitHub Actions workflows yet) |
+| Required status checks | None required in ruleset yet (CI workflow [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs `swift test` on PRs and pushes to `main`) |
 | Allowed merge methods | `merge`, `squash`, `rebase` (all enabled) |
 | Delete branch on merge | No (`deleteBranchOnMerge: false`) |
 | Bypass actors | Repository Admin role (`always`) |
@@ -285,12 +285,12 @@ Every behaviour change needs a test:
 
 | Gate | Local command | Enforced in CI? |
 |---|---|---|
-| Package tests (engine, AI, game, Gherkin) | `swift test` | Not yet (no `.github/workflows/`) |
+| Package tests (engine, AI, game, Gherkin) | `swift test` | Runs in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) (`Swift package tests` on `macos-latest`) |
 | AI search dial test (release build) | `make dial` | Not yet |
 | AI benchmark (optional spot check) | `make bench BENCH_ARGS="--fast --games 4"` | Not yet |
 | iOS UI tests (when touching screens) | See command below | Not yet |
 | Full package + Mac Xcode test scheme | `make test` | Not yet |
-| Warning-free Swift 6 strict concurrency build | `swift test` / `make mac` | Not yet |
+| Warning-free Swift 6 strict concurrency build | `swift test` / `make mac` | Built as part of `swift test` in CI |
 
 Run the iOS UI tests when you touch a screen:
 
