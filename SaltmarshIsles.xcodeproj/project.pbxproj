@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		024A9745874D0C7DC5CF9529 /* UpdatesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD11585A43BCCB23E80C62A /* UpdatesSettingsView.swift */; };
 		12E22A8CD84CCD2CE741850E /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9FAFD741AB225B5D35B42387 /* InfoPlist.strings */; };
 		1395FA2CC2E2AC65DEA7D067 /* SaltmarshIslesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC143C89C8A2667A1D68F679 /* SaltmarshIslesApp.swift */; };
 		1423C35FA64CD1F619C46D31 /* GamePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 161290410D3F23E29D6B7BEA /* GamePanel.swift */; };
@@ -20,6 +21,7 @@
 		52C86B407875159A4061FFA9 /* SaltmarshAI in Frameworks */ = {isa = PBXBuildFile; productRef = 2297B71C37292AE4D6FE2309 /* SaltmarshAI */; };
 		5EFCDFFA9DA5BA5CA070AE52 /* SaltmarshEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 749DB2FBDD9C43FB9320DD81 /* SaltmarshEngine */; };
 		6EB9B43E4C9370C0E4B8409E /* NewGameSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFF9A39044BC641253934ECE /* NewGameSheet.swift */; };
+		80438ED0DE7A4DA8436B42A5 /* SparkleUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBEC76279931DF024601A263 /* SparkleUpdater.swift */; };
 		A0BBF1378BC6867BA490F2E7 /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3BA7A66E1A9C181A578BE9 /* BoardView.swift */; };
 		A6AFBFE150AE119D6B36C4B1 /* TradeAndCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5BD1A45A05AF221C1EF48B7 /* TradeAndCards.swift */; };
 		BEC8AD7E9D4FC26ED5153ACE /* GameButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57B5684E51B694A9C11FBA2A /* GameButtonStyle.swift */; };
@@ -27,7 +29,9 @@
 		D15E2A04940049335708BB38 /* GameClickSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C30A5B05FE1CFA9724EDB19 /* GameClickSound.swift */; };
 		E0F9B049B06566265E67D1F7 /* GameScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2EF33FE7D2A84C73A586145 /* GameScreen.swift */; };
 		EC7EA1E583E167C0B15F24E3 /* SaltmarshGame in Frameworks */ = {isa = PBXBuildFile; productRef = 7CB29321CD030244D8728963 /* SaltmarshGame */; };
+		EF42E5BF6E847C52490891B7 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = E4D2651034350078178E2D7F /* Sparkle */; };
 		F1313749CC9030724E9D77C6 /* DieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D56A80A23973F3A466F79827 /* DieView.swift */; };
+		F64CD3DF7FB9332A24BB5757 /* UpdateBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B89212F774670C58877009 /* UpdateBanner.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,9 +45,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		08B89212F774670C58877009 /* UpdateBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateBanner.swift; sourceTree = "<group>"; };
 		161290410D3F23E29D6B7BEA /* GamePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePanel.swift; sourceTree = "<group>"; };
 		287CAAF4C38B11129BA66303 /* saltmarsh-isles */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "saltmarsh-isles"; path = .; sourceTree = SOURCE_ROOT; };
 		2C30A5B05FE1CFA9724EDB19 /* GameClickSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameClickSound.swift; sourceTree = "<group>"; };
+		3DD11585A43BCCB23E80C62A /* UpdatesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdatesSettingsView.swift; sourceTree = "<group>"; };
 		4A3BA7A66E1A9C181A578BE9 /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
 		57B5684E51B694A9C11FBA2A /* GameButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameButtonStyle.swift; sourceTree = "<group>"; };
 		691C638C1971E77F9C71174C /* SavedGamesSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedGamesSheets.swift; sourceTree = "<group>"; };
@@ -63,6 +69,7 @@
 		ECDA6975E75DD53CAF214F56 /* SaltmarshIsles.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SaltmarshIsles.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F3D0AF059581137B37B89706 /* GameFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameFlowTests.swift; sourceTree = "<group>"; };
 		FA07F455C4B732D3F594F4C5 /* AppUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FBEC76279931DF024601A263 /* SparkleUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparkleUpdater.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -73,6 +80,7 @@
 				5EFCDFFA9DA5BA5CA070AE52 /* SaltmarshEngine in Frameworks */,
 				52C86B407875159A4061FFA9 /* SaltmarshAI in Frameworks */,
 				EC7EA1E583E167C0B15F24E3 /* SaltmarshGame in Frameworks */,
+				EF42E5BF6E847C52490891B7 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -95,6 +103,7 @@
 				CC143C89C8A2667A1D68F679 /* SaltmarshIslesApp.swift */,
 				00CE229BF1D4F33A62DC2AF1 /* Audio */,
 				9FAFD741AB225B5D35B42387 /* InfoPlist.strings */,
+				886A72B88E4CB27F2AF7C71C /* Updates */,
 				DA9C181F7ADAE6E38BA74D25 /* Views */,
 			);
 			path = App;
@@ -107,6 +116,16 @@
 				ECDA6975E75DD53CAF214F56 /* SaltmarshIsles.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		886A72B88E4CB27F2AF7C71C /* Updates */ = {
+			isa = PBXGroup;
+			children = (
+				FBEC76279931DF024601A263 /* SparkleUpdater.swift */,
+				08B89212F774670C58877009 /* UpdateBanner.swift */,
+				3DD11585A43BCCB23E80C62A /* UpdatesSettingsView.swift */,
+			);
+			path = Updates;
 			sourceTree = "<group>";
 		};
 		9137D9E3E3B0725FF1974FE4 /* Config */ = {
@@ -202,6 +221,7 @@
 				749DB2FBDD9C43FB9320DD81 /* SaltmarshEngine */,
 				2297B71C37292AE4D6FE2309 /* SaltmarshAI */,
 				7CB29321CD030244D8728963 /* SaltmarshGame */,
+				E4D2651034350078178E2D7F /* Sparkle */,
 			);
 			productName = SaltmarshIsles;
 			productReference = ECDA6975E75DD53CAF214F56 /* SaltmarshIsles.app */;
@@ -214,7 +234,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					09C3EC5667A06AE99527BC0F = {
 						TestTargetID = F543C124BF8C320F4E28CC40;
@@ -235,6 +255,7 @@
 			mainGroup = E7AE0C0F7160092B55423DEF;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				0EBFFE27A26E33AAE34A6631 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				26C3E275CC0159C5604AA98F /* XCLocalSwiftPackageReference "." */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -279,7 +300,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "PLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nplutil -replace CFBundleName -string \"Saltmarsh Isles\" \"$PLIST\"\nplutil -replace CFBundleVersion -string \"$(date +%Y%m%d.%H%M)\" \"$PLIST\"\nplutil -replace SaltmarshBuilt -string \"$(LC_ALL=C date '+%-d %b %Y at %H:%M')\" \"$PLIST\"\n";
+			shellScript = "PLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nplutil -replace CFBundleName -string \"Saltmarsh Isles\" \"$PLIST\"\nif [ -n \"${SALTMARSH_BUILD_NUMBER:-}\" ]; then\n  BUILD_NUM=\"${SALTMARSH_BUILD_NUMBER}\"\nelif command -v git >/dev/null 2>&1 && git -C \"$SRCROOT\" rev-parse --is-inside-work-tree >/dev/null 2>&1; then\n  BUILD_NUM=\"$(git -C \"$SRCROOT\" rev-list --count HEAD)\"\nelse\n  BUILD_NUM=\"$(date +%Y%m%d.%H%M)\"\nfi\nplutil -replace CFBundleVersion -string \"$BUILD_NUM\" \"$PLIST\"\nplutil -replace SaltmarshBuilt -string \"$(LC_ALL=C date '+%-d %b %Y at %H:%M')\" \"$PLIST\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -308,7 +329,10 @@
 				6EB9B43E4C9370C0E4B8409E /* NewGameSheet.swift in Sources */,
 				1395FA2CC2E2AC65DEA7D067 /* SaltmarshIslesApp.swift in Sources */,
 				1F201BAFFCF027701FCBC060 /* SavedGamesSheets.swift in Sources */,
+				80438ED0DE7A4DA8436B42A5 /* SparkleUpdater.swift in Sources */,
 				A6AFBFE150AE119D6B36C4B1 /* TradeAndCards.swift in Sources */,
+				F64CD3DF7FB9332A24BB5757 /* UpdateBanner.swift in Sources */,
+				024A9745874D0C7DC5CF9529 /* UpdatesSettingsView.swift in Sources */,
 				17D36040D771367C61C15202 /* VictoryOverlay.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -611,6 +635,17 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		0EBFFE27A26E33AAE34A6631 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = revision;
+				revision = 7653e0fd5fedeac1951de8059ca891396f8b808c;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		2297B71C37292AE4D6FE2309 /* SaltmarshAI */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -623,6 +658,11 @@
 		7CB29321CD030244D8728963 /* SaltmarshGame */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SaltmarshGame;
+		};
+		E4D2651034350078178E2D7F /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0EBFFE27A26E33AAE34A6631 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
