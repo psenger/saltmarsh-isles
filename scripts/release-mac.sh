@@ -30,9 +30,13 @@ project_version=$(git show "$commit:project.yml" | sed -n 's/^[[:space:]]*MARKET
 [[ $project_version == "$version" ]] || die "project.yml MARKETING_VERSION ($project_version) does not match VERSION ($version) at $commit."
 tag=v$version
 asset=SaltmarshIsles-$version.dmg
+appcast_asset=appcast.xml
 release_dir="$root/build/distribution/$tag/$commit"
 dmg="$release_dir/$asset"
+appcast="$release_dir/$appcast_asset"
 receipt="$release_dir/notary-submission.plist"
+build_number=$(git rev-list --count "$commit")
+sparkle_key_account=${SPARKLE_KEY_ACCOUNT:-saltmarsh-isles}
 profile=(--keychain-profile "${NOTARY_PROFILE:-saltmarsh-notary}")
 if [[ -n ${NOTARY_KEYCHAIN:-} ]]; then
   profile+=(--keychain "$NOTARY_KEYCHAIN")
@@ -121,20 +125,31 @@ if [[ ! -f $dmg ]]; then
   git archive "$commit" | tar -xf - -C "$source_dir"
   (
     cd "$source_dir"
+    SALTMARSH_BUILD_NUMBER="$build_number" \
     xcodebuild -project SaltmarshIsles.xcodeproj -scheme SaltmarshIsles \
       -configuration Release -destination 'generic/platform=macOS' \
       -derivedDataPath "$release_dir/DerivedData" \
       ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
-      "PRODUCT_BUNDLE_IDENTIFIER=$bundle_id" build
+      "PRODUCT_BUNDLE_IDENTIFIER=$bundle_id" \
+      "MARKETING_VERSION=$version" \
+      "CURRENT_PROJECT_VERSION=$build_number" build
   )
   app="$package_dir/SaltmarshIsles.app"
   ditto "$release_dir/DerivedData/Build/Products/Release/SaltmarshIsles.app" "$app"
   plist="$app/Contents/Info.plist"
-  [[ $(plutil -extract CFBundleShortVersionString raw "$plist") == "$version" ]] || die 'Built app version does not match project.yml. Run make project before committing a version change.'
+  [[ $(plutil -extract CFBundleShortVersionString raw "$plist") == "$version" ]] || die 'Built app version does not match VERSION. Run make project before committing a version change.'
   [[ $(plutil -extract CFBundleIdentifier raw "$plist") == "$bundle_id" ]] || die 'Built app has an unexpected bundle ID.'
   lipo "$app/Contents/MacOS/SaltmarshIsles" -verify_arch arm64
   lipo "$app/Contents/MacOS/SaltmarshIsles" -verify_arch x86_64
-  codesign --force --options runtime --timestamp --sign "$identity" "$app"
+  sign_item() { codesign --force --options runtime --timestamp --sign "$identity" "$@"; }
+  sparkle_fw="$app/Contents/Frameworks/Sparkle.framework"
+  if [[ -d $sparkle_fw ]]; then
+    while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "*.xpc" -print0)
+    while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "Updater.app" -print0)
+    while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "Autoupdate" -type f -print0)
+    sign_item "$sparkle_fw"
+  fi
+  sign_item "$app"
   codesign --verify --deep --strict --verbose=2 "$app"
   ln -s /Applications "$package_dir/Applications"
   hdiutil create -volname 'Saltmarsh Isles' -srcfolder "$package_dir" -format UDZO "$scratch/$asset"
@@ -179,6 +194,42 @@ if git cat-file -e "$commit:CHANGELOG.md" 2>/dev/null; then
   notes_option=(--notes-file "$notes")
 fi
 
+# Generate and validate Sparkle appcast.xml after DMG is signed, notarized, and stapled.
+generate_appcast_bin="$release_dir/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast"
+if [[ ! -x $generate_appcast_bin ]]; then
+  die "Sparkle generate_appcast not found at $generate_appcast_bin. Rebuild the release DMG first."
+fi
+appcast_dir="$scratch/appcast"
+mkdir -p "$appcast_dir"
+cp "$dmg" "$appcast_dir/$asset"
+if [[ -s $notes ]]; then
+  cp "$notes" "$appcast_dir/SaltmarshIsles-$version.md"
+fi
+appcast_args=(
+  --download-url-prefix "https://github.com/$repo/releases/download/$tag/"
+  --link "https://github.com/$repo/releases/tag/$tag"
+  --full-release-notes-url "https://github.com/$repo/blob/$tag/CHANGELOG.md"
+  --embed-release-notes
+)
+if [[ -n ${SPARKLE_ED_PRIVATE_KEY:-} ]]; then
+  key_file="$scratch/sparkle_ed_private"
+  printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > "$key_file"
+  chmod 600 "$key_file"
+  appcast_args+=(--ed-key-file "$key_file")
+else
+  appcast_args+=(--account "$sparkle_key_account")
+fi
+"$generate_appcast_bin" "${appcast_args[@]}" "$appcast_dir"
+mv "$appcast_dir/$appcast_asset" "$appcast"
+
+escaped_version=${version//./\\.}
+for pattern in \
+  'sparkle:edSignature="[^"]' \
+  "<sparkle:shortVersionString>${escaped_version}</sparkle:shortVersionString>" \
+  "/releases/download/v${escaped_version}/SaltmarshIsles-${escaped_version}\\.dmg\""; do
+  grep -qE "$pattern" "$appcast" || die "Generated $appcast_asset is missing expected pattern: $pattern"
+done
+
 check_remote_release
 if [[ -z $existing ]]; then
   gh release create "$tag" --repo "$repo" --target "$commit" --title "Saltmarsh Isles $version" --draft "${notes_option[@]}"
@@ -191,11 +242,16 @@ uploaded=$(gh release view "$tag" --repo "$repo" --json assets \
 if [[ -z $uploaded ]]; then
   gh release upload "$tag" "$dmg" --repo "$repo"
 fi
+uploaded_appcast=$(gh release view "$tag" --repo "$repo" --json assets \
+  --jq ".assets[] | select(.name == \"$appcast_asset\") | .name")
+if [[ -z $uploaded_appcast ]]; then
+  gh release upload "$tag" "$appcast" --repo "$repo"
+fi
 download_asset "$scratch/draft.dmg"
 if [[ $action == publish ]]; then
   check_remote_release
   [[ -n $existing ]] || die "$tag no longer has a GitHub draft."
-  gh release edit "$tag" --repo "$repo" --target "$commit" --draft=false
+  gh release edit "$tag" --repo "$repo" --target "$commit" --draft=false --latest
   [[ $(remote_tag_commit) == "$commit" ]] || die "GitHub has not resolved $tag to $commit."
   published=$(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft)
   [[ $published == false ]] || die "$tag is still a draft."
