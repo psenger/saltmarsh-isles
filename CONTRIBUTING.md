@@ -8,10 +8,12 @@ agents** — from raising an issue to shipping a signed Mac release.
 - Release history: [CHANGELOG.md](./CHANGELOG.md)
 - Mac release runbook: [docs/how-to-deploy-dmg.md](./docs/how-to-deploy-dmg.md)
 - Security disclosures: [SECURITY.md](./SECURITY.md)
+- Community expectations: [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)
 - License: [LICENSE](./LICENSE) (MIT)
 
-`CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, and `AGENTS.md` are not yet in this repository
-(tracked in [issue #11](https://github.com/psenger/saltmarsh-isles/issues/11)).
+`.github/CODEOWNERS` is intentionally not used in this repository. `AGENTS.md` and
+`.github/PULL_REQUEST_TEMPLATE.md` are not currently configured (tracked in
+[issue #11](https://github.com/psenger/saltmarsh-isles/issues/11)).
 
 ## Raising issues and logging bugs
 
@@ -76,8 +78,8 @@ flowchart LR
    missing accessibility label) can go straight to a PR, though all changes still merge through a
    reviewed PR because `main` is protected by a ruleset.
 
-Note: `.github/CODEOWNERS` is not yet configured; PR reviews currently require 1 approving review
-from a repository contributor (repository admins can bypass the ruleset).
+Note: `.github/CODEOWNERS` is intentionally not used; PR reviews currently require 1 approving
+review from a repository contributor (repository admins can bypass the ruleset).
 
 ## Branching strategy
 
@@ -94,7 +96,7 @@ These settings match the live GitHub repository and the active `default-branch-p
 | Pull request required | Yes — `1` approving review required |
 | Dismiss stale reviews on push | Yes |
 | Extra approval for unattributed changes | Yes |
-| Require CODEOWNERS review | No (`.github/CODEOWNERS` not yet added) |
+| Require CODEOWNERS review | No (`.github/CODEOWNERS` not used) |
 | Required status checks | `Swift package tests` ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) |
 | Allowed merge methods | `merge`, `squash`, `rebase` (all enabled) |
 | Delete branch on merge | Yes (`deleteBranchOnMerge: true`) |
