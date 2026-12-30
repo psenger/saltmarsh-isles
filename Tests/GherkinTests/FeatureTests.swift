@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// Runs every scenario of `saltmarsh-isles.feature` (except those tagged @ui) as its own test case.
+/// Runs every scenario of `docs/saltmarsh-isles.feature` (except those tagged @ui) as its own test case.
 @Suite struct FeatureTests {
     static func scenarios() -> [Scenario] {
         let feature = try! GherkinParser.parse(try! String(contentsOfFile: ParserTests.featurePath, encoding: .utf8))

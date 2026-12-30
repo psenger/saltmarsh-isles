@@ -2,7 +2,7 @@
 
 This document describes the web prototype `prototype/saltmarsh.html` in enough detail to rebuild it in Swift and SwiftUI, then add AI opponents. Read it alongside the HTML file; every rule and number here matches that file.
 
-Every player interaction is also written as executable behaviour in **`saltmarsh-isles.feature`** (Gherkin, 23 rules, 146 scenarios). This spec explains *how* the game works; the feature file states *what the screen must do* in testable Given/When/Then form. When the two disagree, fix whichever is wrong and update both. Section 7 explains how to run the feature file.
+Every player interaction is also written as executable behaviour in **`docs/saltmarsh-isles.feature`** (Gherkin, 23 rules, 146 scenarios). This spec explains *how* the game works; the feature file states *what the screen must do* in testable Given/When/Then form. When the two disagree, fix whichever is wrong and update both. Section 7 explains how to run the feature file.
 
 > **Naming and art.** Game mechanics are free to reuse, but the name and artwork of the commercial game this is modelled on are trademarked. Keep the original name ("Saltmarsh Isles" or your own), original card names and original art if you ship to the App Store.
 
@@ -568,7 +568,7 @@ A good setup uses both: on-device for quick moves, and cloud for a "hard" diffic
 
 Use a seedable random generator so failures can be replayed.
 
-**Behaviour scenarios.** `saltmarsh-isles.feature` holds one Gherkin Feature with a Rule for each area below. It parses cleanly with the official Gherkin parser.
+**Behaviour scenarios.** `docs/saltmarsh-isles.feature` holds one Gherkin Feature with a Rule for each area below. It parses cleanly with the official Gherkin parser.
 
 | Rule | Covers |
 |---|---|

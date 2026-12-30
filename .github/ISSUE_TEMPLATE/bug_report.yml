@@ -8,7 +8,7 @@ body:
         Thanks for taking the time. Two things help most: exact steps, and the game log
         from the Log tab around the moment it went wrong.
 
-        If the bug is about a rule, check `saltmarsh-isles-spec.md` first. It is the
+        If the bug is about a rule, check `docs/saltmarsh-isles-spec.md` first. It is the
         source of truth for how the game is meant to play, and a few surprises
         turn out to be the rules working as written.
 

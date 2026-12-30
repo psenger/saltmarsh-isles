@@ -29,7 +29,7 @@ Use [`.github/ISSUE_TEMPLATE/bug_report.yml`](./.github/ISSUE_TEMPLATE/bug_repor
 - Game log lines from the Log tab (tick **Turn on logs**, then tap **Copy log**), screenshots, or a
   saved game
 
-If the bug involves a rule, check [saltmarsh-isles-spec.md](./saltmarsh-isles-spec.md) first — it is
+If the bug involves a rule, check [docs/saltmarsh-isles-spec.md](./docs/saltmarsh-isles-spec.md) first — it is
 the source of truth for how the game plays.
 
 ### Requesting a new feature
@@ -61,8 +61,8 @@ flowchart LR
 1. Open an issue describing the problem and expected behaviour so we can agree before code, spec,
    and scenarios all move together.
 2. Branch from an up-to-date `main` (see [Branching strategy](#branching-strategy)).
-3. Update [saltmarsh-isles-spec.md](./saltmarsh-isles-spec.md),
-   [saltmarsh-isles.feature](./saltmarsh-isles.feature), tests, and code together.
+3. Update [docs/saltmarsh-isles-spec.md](./docs/saltmarsh-isles-spec.md),
+   [docs/saltmarsh-isles.feature](./docs/saltmarsh-isles.feature), tests, and code together.
 4. Run local verification, update [CHANGELOG.md](./CHANGELOG.md) under **Unreleased** for
    player-facing changes, and open a PR linking the issue (`Closes #<n>` or `Refs #<n>`).
 5. Address review feedback and wait for the required approval before merging.
@@ -213,8 +213,8 @@ change tracking. No root `AGENTS.md` or `CLAUDE.md` file exists yet (tracked in
 
 | Artifact type | Location | Naming convention | Committed? |
 |---|---|---|---|
-| Game rules & build spec | `saltmarsh-isles-spec.md` | Fixed root filename | Yes |
-| Gherkin acceptance scenarios | `saltmarsh-isles.feature` | Fixed root filename | Yes |
+| Game rules & build spec | `docs/saltmarsh-isles-spec.md` | `kebab-case.md` | Yes |
+| Gherkin acceptance scenarios | `docs/saltmarsh-isles.feature` | `kebab-case.feature` | Yes |
 | OpenSpec change proposals & tasks | `openspec/changes/<slug>/` | `kebab-case` directory | Yes |
 | Archived OpenSpec changes | `openspec/changes/archive/` | OpenSpec archive layout | Yes |
 | Game log replay contract | `docs/game-log.md` | `kebab-case.md` | Yes |
@@ -225,11 +225,8 @@ change tracking. No root `AGENTS.md` or `CLAUDE.md` file exists yet (tracked in
 | Local signing config | `Config/Local.xcconfig` | Fixed filename | No (gitignored) |
 
 **Lifecycle:** draft (in an issue or `openspec/changes/<slug>/`) → agreed/approved → implemented
-(code, tests, and `saltmarsh-isles-spec.md` updated in the same PR) → archived
+(code, tests, and `docs/saltmarsh-isles-spec.md` updated in the same PR) → archived
 (`openspec/changes/archive/`).
-
-Note: open [issue #9](https://github.com/psenger/saltmarsh-isles/issues/9) proposes moving
-`saltmarsh-isles-spec.md` and `saltmarsh-isles.feature` into `docs/`.
 
 ## Documentation layout and naming conventions
 
@@ -256,12 +253,12 @@ mind:
 - **The engine is the only place rules live.** Screens and AI opponents ask the engine what is
   legal; they never compute legality themselves.
 - **Opponents see only their own seat.** An AI receives a `PlayerView`, never the full `GameState`.
-- **The spec is the source of truth for the rules.** Update `saltmarsh-isles-spec.md` in the same
+- **The spec is the source of truth for the rules.** Update `docs/saltmarsh-isles-spec.md` in the same
   PR when gameplay changes.
 - **The log is a replay contract.** A game must rebuild from its log alone (`LogReplayTests`). When
   changing a log line, update the scenario that pins its wording and [docs/game-log.md](./docs/game-log.md).
 - **UI copy and accessibility:** keep status, header, and button strings in
-  `Sources/SaltmarshGame/Strings.swift`, matching `saltmarsh-isles.feature` word for word. Respect
+  `Sources/SaltmarshGame/Strings.swift`, matching `docs/saltmarsh-isles.feature` word for word. Respect
   Reduce Motion in animations.
 - **No new dependencies without an issue first.** The Swift package currently has none.
 
@@ -274,7 +271,7 @@ Every behaviour change needs a test:
 - **Unit tests (Swift Testing: `@Test`, `#expect`)** live in `Tests/EngineTests`, `Tests/AITests`,
   and `Tests/GameTests`. Reuse seeded boards and helpers in `Sources/SaltmarshTestSupport/` before
   hand-building a `GameState`.
-- **BDD acceptance scenarios** live in [saltmarsh-isles.feature](./saltmarsh-isles.feature) under
+- **BDD acceptance scenarios** live in [docs/saltmarsh-isles.feature](./docs/saltmarsh-isles.feature) under
   `Rule:` blocks. Use seat colours Crimson, Cobalt, Amber, and Ivory, and write "taps" for clicks
   or taps. Run `swift test --filter GherkinTests`; register new steps in `Tests/GherkinTests/Steps/`
   (and add any new `Steps/*.swift` file's `register…` function to `StepLibrary.groups`). Tag a
@@ -315,7 +312,7 @@ Before requesting review or merging:
 - [ ] **All** test suites pass — `swift test` (plus UI tests for screen changes and `make dial` for
       AI search/evaluator changes), with a failing test/scenario reproducing bugs first where possible
 - [ ] Zero new warnings under Swift 6 strict concurrency (`complete`)
-- [ ] `saltmarsh-isles-spec.md`, `saltmarsh-isles.feature`, `README.md`, `docs/game-log.md`, and
+- [ ] `docs/saltmarsh-isles-spec.md`, `docs/saltmarsh-isles.feature`, `README.md`, `docs/game-log.md`, and
       `CHANGELOG.md` (**Unreleased**) are updated where behaviour, copy, or interfaces changed
 - [ ] Screen changes include screenshots from both an iPhone and a Mac
 - [ ] Regenerated `SaltmarshIsles.xcodeproj` committed if `make project` was run, and help book

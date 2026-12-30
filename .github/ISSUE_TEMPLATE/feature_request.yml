@@ -52,7 +52,7 @@ body:
     attributes:
       label: Does this change how the game plays?
       description: >-
-        A change to the rules needs a scenario in saltmarsh-isles.feature and an
+        A change to the rules needs a scenario in docs/saltmarsh-isles.feature and an
         update to the build spec, so it helps to know up front.
       options:
         - "No, the rules stay the same"
