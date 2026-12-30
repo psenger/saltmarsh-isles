@@ -7,9 +7,7 @@ body:
       value: |
         Good ideas welcome, from a small quality-of-life fix to a new expansion rule.
 
-        Before you write, glance at the Status table in the README. AI opponents are
-        not built yet and are already on the plan, so requests for them are better
-        framed as what you would like the opponent to do well.
+        Before you write, glance at the Status table in the README.
 
   - type: textarea
     id: problem

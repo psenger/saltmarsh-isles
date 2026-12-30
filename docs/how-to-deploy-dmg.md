@@ -41,7 +41,7 @@ make release-prepare RELEASE_VERSION=0.2.0
 swift test
 ```
 
-Version `0.1.0` is already set in the project and has a changelog section. Publish targets fetch `origin/main` by default. Set `RELEASE_REF` to the exact commit SHA to resume a draft from an earlier commit.
+Version `0.1.1` is already set in the project and has a changelog section. Publish targets fetch `origin/main` by default. Set `RELEASE_REF` to the exact commit SHA to resume a draft from an earlier commit.
 
 ## Build and publish the Mac release
 
@@ -70,5 +70,3 @@ make release NOTARY_KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 ## Verify the published download
 
 Download the DMG from the published release in a browser. Open it, drag **Saltmarsh Isles** to **Applications**, and launch it. Confirm Gatekeeper allows it to open and **About Saltmarsh Isles** shows the release version. [Apple’s distribution testing guide](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution) · [GitHub Releases](https://github.com/psenger/saltmarsh-isles/releases)
-
-After verifying the first signed release, update the Mac install section to point readers to the signed download and remove the temporary **Open Anyway** instructions. [README](../README.md#install-on-a-mac)
