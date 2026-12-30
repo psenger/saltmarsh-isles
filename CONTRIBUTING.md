@@ -286,8 +286,8 @@ Every behaviour change needs a test:
 | Gate | Local command | Enforced in CI? |
 |---|---|---|
 | Package tests (engine, AI, game, Gherkin) | `swift test` | Runs in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) (`Swift package tests` on `macos-latest`) |
-| AI search dial test (release build) | `make dial` | Not yet |
-| AI benchmark (optional spot check) | `make bench BENCH_ARGS="--fast --games 4"` | Not yet |
+| AI search dial test (release build) | `make dial` | No (local only — manual pre-PR check for AI search/evaluator changes) |
+| AI benchmark (optional spot check) | `make bench BENCH_ARGS="--fast --games 4"` | No (local only — manual pre-PR check for AI tuning) |
 | iOS UI tests (when touching screens) | See command below | Not yet |
 | Full package + Mac Xcode test scheme | `make test` | Not yet |
 | Warning-free Swift 6 strict concurrency build | `swift test` / `make mac` | Built as part of `swift test` in CI |
@@ -301,8 +301,10 @@ xcodebuild test -project SaltmarshIsles.xcodeproj -scheme SaltmarshIsles \
 ```
 
 Note: `make test` runs `swift test` then the full scheme on macOS. The Mac UI test runner can stop
-with `"Authentication cancelled"` unless someone is present to approve its prompt. Run `make dial`
-when touching AI search or evaluation; a debug build is too slow for searched games.
+with `"Authentication cancelled"` unless someone is present to approve its prompt. Long-running AI
+simulations, benchmarks, and release-mode tournaments (`make dial`, `make bench`) are strictly local
+and intentionally excluded from CI; run `make dial` manually before opening a PR when touching AI
+search or evaluation.
 
 ### Definition of Done (DoD)
 
