@@ -7,16 +7,16 @@ agents** — from raising an issue to shipping a signed Mac release.
 - Project overview and install: [README.md](./README.md)
 - Release history: [CHANGELOG.md](./CHANGELOG.md)
 - Mac release runbook: [docs/how-to-deploy-dmg.md](./docs/how-to-deploy-dmg.md)
+- Security disclosures: [SECURITY.md](./SECURITY.md)
 - License: [LICENSE](./LICENSE) (MIT)
 
-`SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, and `AGENTS.md` are not yet in this
-repository (tracked in [issue #11](https://github.com/psenger/saltmarsh-isles/issues/11)).
+`CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, and `AGENTS.md` are not yet in this repository
+(tracked in [issue #11](https://github.com/psenger/saltmarsh-isles/issues/11)).
 
 ## Raising issues and logging bugs
 
 Use the repository's issue forms in [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/). Do not
-report security vulnerabilities in a public issue — contact the repository owner privately until a
-`SECURITY.md` policy is published.
+report security vulnerabilities in a public issue — follow [SECURITY.md](./SECURITY.md).
 
 ### Logging a bug
 
@@ -95,9 +95,9 @@ These settings match the live GitHub repository and the active `default-branch-p
 | Dismiss stale reviews on push | Yes |
 | Extra approval for unattributed changes | Yes |
 | Require CODEOWNERS review | No (`.github/CODEOWNERS` not yet added) |
-| Required status checks | None required in ruleset yet (CI workflow [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs `swift test` on PRs and pushes to `main`) |
+| Required status checks | `Swift package tests` ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) |
 | Allowed merge methods | `merge`, `squash`, `rebase` (all enabled) |
-| Delete branch on merge | No (`deleteBranchOnMerge: false`) |
+| Delete branch on merge | Yes (`deleteBranchOnMerge: true`) |
 | Bypass actors | Repository Admin role (`always`) |
 
 ### How to cut a branch
@@ -110,8 +110,7 @@ git pull origin main
 git checkout -b fix/42-short-slug
 ```
 
-Include the issue number when one exists. Delete merged branches manually if you want to keep the
-branch list tidy, since GitHub does not auto-delete them on merge.
+Include the issue number when one exists. GitHub deletes head branches automatically on merge.
 
 ### Branch naming
 
@@ -200,8 +199,8 @@ change tracking. No root `AGENTS.md` or `CLAUDE.md` file exists yet (tracked in
 
 - **Committed OpenSpec files:** `openspec/config.yaml`, `openspec/specs/`, and
   `openspec/changes/<change>/` (e.g. `openspec/changes/ai-play-quality/`).
-- **Local agent working files (gitignored):** `.claude/`, `.superpowers/`, and `docs/superpowers/`.
-  (`.agents/skills/` holds local OpenSpec skill files and is currently untracked.)
+- **Local agent working files (gitignored):** `.claude/`, `.agents/`, `.superpowers/`, and
+  `docs/superpowers/`.
 - **Workflow phases:** Open/align issue → explore/propose/design in `openspec/changes/` (for larger
   changes) → implement with tests → run verification gates → open PR → human review & merge.
 - **Autonomous actions:** reading the repo, drafting specs or OpenSpec proposals, writing tests and
@@ -220,7 +219,7 @@ change tracking. No root `AGENTS.md` or `CLAUDE.md` file exists yet (tracked in
 | Game log replay contract | `docs/game-log.md` | `kebab-case.md` | Yes |
 | Mac release runbook | `docs/how-to-deploy-dmg.md` | `kebab-case.md` | Yes |
 | README screenshots | `docs/images/` | `kebab-case.png` | Yes |
-| Local agent plans & handoffs | `docs/superpowers/`, `.superpowers/`, `.claude/` | Tool-managed | No (gitignored) |
+| Local agent plans & handoffs | `docs/superpowers/`, `.superpowers/`, `.claude/`, `.agents/` | Tool-managed | No (gitignored) |
 | Build, test, and DMG outputs | `build/`, `.build/`, `TestResults/`, `*.xcresult`, `*.dmg` | Tool-managed | No (gitignored) |
 | Local signing config | `Config/Local.xcconfig` | Fixed filename | No (gitignored) |
 
@@ -282,7 +281,7 @@ Every behaviour change needs a test:
 
 | Gate | Local command | Enforced in CI? |
 |---|---|---|
-| Package tests (engine, AI, game, Gherkin) | `swift test` | Runs in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) (`Swift package tests` on `macos-latest`) |
+| Package tests (engine, AI, game, Gherkin) | `swift test` | Required — [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) (`Swift package tests` on `macos-latest`) |
 | AI search dial test (release build) | `make dial` | No (local only — manual pre-PR check for AI search/evaluator changes) |
 | AI benchmark (optional spot check) | `make bench BENCH_ARGS="--fast --games 4"` | No (local only — manual pre-PR check for AI tuning) |
 | iOS UI tests (when touching screens) | See command below | Not yet |

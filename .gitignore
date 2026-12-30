@@ -29,6 +29,7 @@ TestResults/
 # Agent working files: plans and hand-offs kept on the developer's machine
 docs/superpowers/
 .claude/
+.agents/
 
 # Your own signing team (see the README)
 Local.xcconfig

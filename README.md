@@ -37,16 +37,10 @@ game deals a new island of 19 tiles and nine harbours, and any seat can be a per
 
 Download `SaltmarshIsles-<version>.dmg` from
 [Releases](https://github.com/psenger/saltmarsh-isles/releases), open it, and drag
-**SaltmarshIsles** to **Applications**. It runs on macOS 14 or later, on Apple silicon and Intel.
-Until the first release is published, [build from source](#build-from-source).
+**Saltmarsh Isles** to **Applications**. It runs on macOS 14 or later, on Apple silicon and Intel.
 
-The app is not signed with an Apple Developer ID or notarized, so macOS blocks it the first time:
-
-1. Open **SaltmarshIsles** from Applications. macOS says it can't verify the app. Click **Done**.
-2. Open **System Settings**, then **Privacy & Security**, and scroll down to **Security**.
-3. Click **Open Anyway** beside the message about SaltmarshIsles, and confirm with your password.
-
-You only do this once. On macOS 14 you can instead Control-click the app and choose **Open**.
+Releases are signed with an Apple Developer ID and notarized by Apple, so Gatekeeper opens the app
+directly.
 
 ## iPhone and iPad
 
