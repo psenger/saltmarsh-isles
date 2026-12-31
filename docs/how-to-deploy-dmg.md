@@ -36,7 +36,7 @@ Enter the app-specific password at the secure prompt. `notarytool` stores the cr
 
 The root `VERSION` file is the single source of truth for the release version (`X.Y.Z`, no `v` prefix).
 
-Add player-facing changes under `## [Unreleased]` as they land. To prepare the next version, run `make release-prepare` with either a SemVer bump (`RELEASE_BUMP=patch|minor|major`) or an explicit version (`RELEASE_VERSION=x.y.z`). It updates `VERSION`, syncs `MARKETING_VERSION` in `project.yml`, regenerates `SaltmarshIsles.xcodeproj`, and cuts the changelog section (auto-generating bullet entries from `git log` since the previous `v*` tag when `## [Unreleased]` is empty). Review, test, and merge those changes to `main` before publishing. [Changelog](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md#pull-requests)
+Add player-facing changes under `## [Unreleased]` as they land. To prepare the next version, run `make release-prepare` with either a SemVer bump (`RELEASE_BUMP=patch|minor|major`) or an explicit version (`RELEASE_VERSION=x.y.z`). It updates `VERSION`, syncs `MARKETING_VERSION` in `project.yml`, regenerates `SaltmarshIsles.xcodeproj`, and cuts the changelog section (auto-generating bullet entries from `git log` since the previous `v*` tag when `## [Unreleased]` is empty). Review, test, and merge those changes to `main` before publishing. [Changelog](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md#summary-workflow)
 
 ```bash
 make release-prepare RELEASE_BUMP=patch
@@ -53,26 +53,30 @@ Version `0.1.1` is already set in `VERSION`, `project.yml`, and `CHANGELOG.md`. 
 
 ## Build and publish the Mac release
 
-Sign in with `gh auth login` if needed, then run the target for the outcome you want.
+Sign in with `gh auth login` if needed, then create the draft.
+
+```bash
+make release-draft
+```
+
+**Stop after `make release-draft`.** Contributors and AI agents must wait for the repository owner to review the draft release notes and assets (the DMG and `appcast.xml`) on [GitHub Releases](https://github.com/psenger/saltmarsh-isles/releases).
+
+The owner can publish in the GitHub UI or explicitly approve running `make release` for that draft. Do not run `make release` without that approval. AI agents must never publish on their own.
 
 | Command | Result |
 | --- | --- |
 | `make release-dmg` | Build a universal app, sign the app and DMG, then notarize, staple, and verify the DMG locally. |
-| `make release-draft` | Build and verify the DMG, then attach it to a GitHub release draft. |
-| `make release` | Verify the draft download, publish it and its `v<version>` tag, then verify the tagged commit and the published download. |
+| `make release-draft` | Build and verify the DMG, then attach it and `appcast.xml` to a draft for owner review. |
+| `make release` | With explicit owner approval, verify the draft download, publish it and its `v<version>` tag, then verify the tagged commit and the published download. |
 
 The release script builds from the selected Git commit using the `SaltmarshIsles` scheme and bundle ID `dev.psenger.SaltmarshIsles`. It reads the matching changelog section from that commit. Older commits predating the changelog use GitHub-generated notes. Existing tags and drafts are checked against the selected commit before publishing.
-
-```bash
-make release
-```
 
 A retry reuses a matching signed DMG and its saved Apple submission ID. If Apple is still processing the image when the wait times out, rerun the same target. A rejected submission leaves `notary-log.json` beside the DMG. [Apple’s notarization status documentation](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)
 
 If the profile is stored in a specific Keychain, pass its path to the target. Use `NOTARY_PROFILE` to select a profile with a different name.
 
 ```bash
-make release NOTARY_KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
+make release-draft NOTARY_KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 ```
 
 ## Verify the published download

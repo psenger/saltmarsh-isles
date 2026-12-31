@@ -209,6 +209,9 @@ change tracking. No root `AGENTS.md` or `CLAUDE.md` file exists yet (tracked in
   code on a topic branch, running local test suites, opening issues/PRs.
 - **Human-gated actions:** agreeing on rule changes, adding package dependencies, changing release
   signing/notarization configuration, approving/merging PRs, and publishing GitHub Releases.
+  Contributors and AI agents must **stop after `make release-draft`**. Wait for the repository owner
+  to review the draft release notes and assets on GitHub and either publish in the GitHub UI or
+  explicitly approve running `make release`. AI agents must never publish on their own.
 
 ## Specs and artifacts
 
@@ -337,14 +340,18 @@ checklist) lives in [docs/how-to-deploy-dmg.md](./docs/how-to-deploy-dmg.md).
    `VERSION`, sync `MARKETING_VERSION` in `project.yml`, regenerate `SaltmarshIsles.xcodeproj`, and
    cut the changelog section (auto-generating entries from `git log` if `## [Unreleased]` is empty).
    Review, test, and merge to `main`.
-3. Build, sign, notarize, and publish from `origin/main` (requires `gh` auth and Keychain signing
-   credentials):
+3. Run `make release-draft` from `origin/main` to build, sign, notarize, and upload the DMG
+   (requires `gh` auth and Keychain signing credentials). **Stop here.**
+4. The repository owner reviews the draft release notes and assets (DMG and `appcast.xml`) on
+   [GitHub Releases](https://github.com/psenger/saltmarsh-isles/releases). The owner either publishes
+   in the GitHub UI or explicitly approves running `make release` for that draft. Contributors and
+   AI agents must not run `make release` without that approval.
 
 | Command | Result |
 |---|---|
 | `make release-dmg` | Builds universal (`arm64` + `x86_64`) app, signs app and DMG, notarizes, staples, and verifies locally |
-| `make release-draft` | Builds and verifies the DMG, then attaches it to a GitHub Release draft |
-| `make release` | Verifies the draft download, publishes the release and `v<version>` tag, and re-verifies the published DMG |
+| `make release-draft` | Builds and verifies the DMG, then attaches it and `appcast.xml` to a draft for owner review |
+| `make release` | With explicit owner approval, verifies the draft download, publishes the release and `v<version>` tag, and re-verifies the published DMG |
 
 ### Artifact storage and distribution
 
