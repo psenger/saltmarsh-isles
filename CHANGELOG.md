@@ -4,6 +4,10 @@ Record player-facing changes under **Unreleased** as they land. The release work
 
 ## [Unreleased]
 
+### Fixed
+
+- Fix a crash at launch on macOS when the app could not find the bundled Sparkle framework. [#20](https://github.com/psenger/saltmarsh-isles/issues/20)
+
 ## [0.2.0]
 
 ### Added

@@ -139,16 +139,24 @@ if [[ ! -f $dmg ]]; then
   plist="$app/Contents/Info.plist"
   [[ $(plutil -extract CFBundleShortVersionString raw "$plist") == "$version" ]] || die 'Built app version does not match VERSION. Run make project before committing a version change.'
   [[ $(plutil -extract CFBundleIdentifier raw "$plist") == "$bundle_id" ]] || die 'Built app has an unexpected bundle ID.'
-  lipo "$app/Contents/MacOS/SaltmarshIsles" -verify_arch arm64
-  lipo "$app/Contents/MacOS/SaltmarshIsles" -verify_arch x86_64
-  sign_item() { codesign --force --options runtime --timestamp --sign "$identity" "$@"; }
+  executable="$app/Contents/MacOS/SaltmarshIsles"
   sparkle_fw="$app/Contents/Frameworks/Sparkle.framework"
-  if [[ -d $sparkle_fw ]]; then
-    while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "*.xpc" -print0)
-    while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "Updater.app" -print0)
-    while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "Autoupdate" -type f -print0)
-    sign_item "$sparkle_fw"
-  fi
+  mac_rpath='@executable_path/../Frameworks'
+  [[ -d $sparkle_fw ]] || die "Missing embedded framework at $sparkle_fw."
+  for arch in arm64 x86_64; do
+    lipo "$executable" -verify_arch "$arch" || die "Missing $arch slice in $executable."
+    otool -arch "$arch" -l "$executable" | awk -v expected="$mac_rpath" '
+      $1 == "cmd" { rpath = ($2 == "LC_RPATH") }
+      rpath && $1 == "path" && $2 == expected && (NF == 2 || $3 == "(offset") { found = 1 }
+      END { exit !found }
+    ' || die "Could not verify $mac_rpath in $arch LC_RPATH for $executable."
+  done
+
+  sign_item() { codesign --force --options runtime --timestamp --sign "$identity" "$@"; }
+  while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "*.xpc" -print0)
+  while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "Updater.app" -print0)
+  while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "Autoupdate" -type f -print0)
+  sign_item "$sparkle_fw"
   sign_item "$app"
   codesign --verify --deep --strict --verbose=2 "$app"
   ln -s /Applications "$package_dir/Applications"
