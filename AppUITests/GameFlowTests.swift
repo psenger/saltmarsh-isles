@@ -8,17 +8,12 @@ final class GameFlowTests: XCTestCase {
     private let roadPrompt = "Now a road! Tap a dashed edge next to your settlement."
     private let rollPrompt = "Your move, captain. Roll the dice!"
 
-    /// Chooses from the menu in the header. On the handover screen there is no menu, so it passes that first.
+    /// Chooses from the menu bar. On the handover screen there is no menu, so it passes that first.
     private func chooseFromMenu(_ app: XCUIApplication, _ item: String) {
         let handover = app.buttons["handover"]
         if handover.exists { handover.tap() }
-        #if os(macOS)
         app.menuBarItems[item.hasPrefix("Preview") ? "Debug" : "File"].click()
         app.menuItems[item].click()
-        #else
-        app.buttons["menu"].tap()
-        app.buttons[item].tap()
-        #endif
     }
 
     private func openNewGameSheet(_ app: XCUIApplication) {
@@ -29,13 +24,9 @@ final class GameFlowTests: XCTestCase {
         }
     }
 
-    /// The "Turn on logs" box: a checkbox on a Mac, a switch on iPhone and iPad.
+    /// The "Turn on logs" checkbox.
     private func logsBox(_ app: XCUIApplication) -> XCUIElement {
-        #if os(macOS)
         app.checkBoxes["turn on logs"]
-        #else
-        app.switches["turn on logs"]
-        #endif
     }
 
     private func isTicked(_ box: XCUIElement) -> Bool {
@@ -47,11 +38,7 @@ final class GameFlowTests: XCTestCase {
         let box = logsBox(app)
         XCTAssertTrue(box.waitForExistence(timeout: 5), "no Turn on logs box")
         if isTicked(box) != logsOn {
-            #if os(macOS)
             box.click()
-            #else
-            box.switches.firstMatch.exists ? box.switches.firstMatch.tap() : box.tap()
-            #endif
         }
         XCTAssertEqual(isTicked(box), logsOn, "the Turn on logs box did not change")
         app.buttons["Start game"].tap()
@@ -108,7 +95,6 @@ final class GameFlowTests: XCTestCase {
         XCTAssertFalse(app.buttons["Back to the game"].exists)
     }
 
-    #if os(macOS)
     // @ui: Escape closes the win screen
     func testEscapeClosesTheWinScreen() {
         let app = XCUIApplication()
@@ -119,7 +105,6 @@ final class GameFlowTests: XCTestCase {
         app.typeKey(.escape, modifierFlags: [])
         XCTAssertFalse(app.buttons["Back to the game"].waitForExistence(timeout: 1))
     }
-    #endif
 
     private func assertSquareBox(_ app: XCUIApplication, _ id: String, reads label: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
         let box = app.descendants(matching: .any)[id].firstMatch
@@ -174,19 +159,10 @@ final class GameFlowTests: XCTestCase {
         app.launch()
         startNewGame(app)
         XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 5))
-        #if os(macOS)
-        // On a Mac it is Apple's own About panel, opened from the app menu, which carries the app's name.
+        // Apple's own About panel, opened from the app menu, which carries the app's name.
         app.menuBarItems["Saltmarsh Isles"].click()
         XCTAssertTrue(app.menuItems["About Saltmarsh Isles"].waitForExistence(timeout: 5), "no About Saltmarsh Isles in the app menu")
         app.typeKey(.escape, modifierFlags: [])
-        #else
-        chooseFromMenu(app, "About Saltmarsh Isles")
-        XCTAssertTrue(text(app, "Saltmarsh Isles").waitForExistence(timeout: 5), "About did not open")
-        let lines = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Version ' OR label BEGINSWITH 'Build ' OR label BEGINSWITH 'Built '"))
-        XCTAssertEqual(lines.count, 3, "About should show the version, the build and when it was built")
-        app.buttons["about done"].tap()
-        XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 5), "About did not close")
-        #endif
     }
 
     func testHelpOpensAndCloses() {
@@ -195,17 +171,10 @@ final class GameFlowTests: XCTestCase {
         startNewGame(app)
         XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["help"].exists, "the help belongs in a menu, not beside the dice")
-        #if os(macOS)
-        // On a Mac the help is Apple's help book, opened from the Help menu in another app, so check the item is there.
+        // Apple's help book, opened from the Help menu in another app, so check the item is there.
         app.menuBarItems["Help"].click()
         XCTAssertTrue(app.menuItems["Saltmarsh Isles Help"].waitForExistence(timeout: 5), "no help in the Help menu")
         app.typeKey(.escape, modifierFlags: [])
-        #else
-        chooseFromMenu(app, "How to Play")
-        XCTAssertTrue(text(app, "The goal").waitForExistence(timeout: 5), "the help did not open")
-        app.buttons["help done"].tap()
-        XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 5), "the help did not close")
-        #endif
     }
 
     func testSavedGameComesBackAndSurvivesARelaunch() {
@@ -225,12 +194,7 @@ final class GameFlowTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertFalse((field.value as? String ?? "").isEmpty, "the name is not prefilled")
         field.tap()
-        #if os(macOS)
         field.typeKey("a", modifierFlags: .command)
-        #else
-        field.press(forDuration: 1.2)
-        if app.menuItems["Select All"].waitForExistence(timeout: 2) { app.menuItems["Select All"].tap() }
-        #endif
         field.typeText(name)
         let save = app.buttons["save confirm"]
         if save.isEnabled {
@@ -503,11 +467,7 @@ final class GameFlowTests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         openNewGameSheet(app)
-        #if os(macOS)
         app.radioGroups.element(boundBy: 2).radioButtons["Human"].click()
-        #else
-        app.segmentedControls.element(boundBy: 2).buttons["Human"].tap()
-        #endif
         app.buttons["Start game"].tap()
         XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 5))
 

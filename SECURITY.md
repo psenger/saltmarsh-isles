@@ -18,7 +18,7 @@ Do not open a public GitHub issue for security vulnerabilities.
 Instead, report vulnerabilities privately through [GitHub Security Advisories](https://github.com/psenger/saltmarsh-isles/security/advisories/new). Include:
 
 - A clear description of the issue and its potential impact.
-- Steps to reproduce the issue, plus the OS version (iOS, iPadOS, or macOS) and app version or commit hash.
+- Steps to reproduce the issue, plus the macOS version and app version or commit hash.
 - Any relevant logs, crash reports, or screenshots (review saved `game.json`, named saves under `saves/<id>.json`, or copied game logs before sharing, because they contain match state).
 
 If you cannot use GitHub Security Advisories, contact the repository owner privately via GitHub (`@psenger`).
@@ -33,7 +33,7 @@ Because this is a small, maintainer-run project, response times are best-effort.
 
 ## Scope
 
-Saltmarsh Isles is an offline native iOS, iPadOS, and macOS app with no server backend, user accounts, or third-party Swift dependencies. Reports are most relevant when they involve:
+Saltmarsh Isles is an offline native macOS app with no server backend, user accounts, or third-party Swift dependencies. Reports are most relevant when they involve:
 
 - The bundled macOS app, signing, notarization, or release artifacts.
 - Local file handling for `game.json` autosaves, named saves (`saves/<id>.json`), or copied game logs.

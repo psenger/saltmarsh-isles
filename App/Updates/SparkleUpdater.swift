@@ -1,4 +1,3 @@
-#if os(macOS)
 import AppKit
 import Foundation
 import Observation
@@ -279,4 +278,3 @@ private final class BannerUserDriver: SPUStandardUserDriver {
         answer(choice)
     }
 }
-#endif

@@ -2,7 +2,7 @@ import SwiftUI
 import SaltmarshEngine
 import SaltmarshGame
 
-/// The full-width row above the board: the scores, what is asked now, the dice and the menu. Its height never changes.
+/// The full-width row above the board: the scores, what is asked now and the dice. Its height never changes.
 struct GameHeader: View {
     let vm: GameViewModel
     let screen: ScreenState
@@ -10,12 +10,6 @@ struct GameHeader: View {
     let compactChips: Bool
     /// Narrow screens give the status line its own row.
     let statusOnOwnRow: Bool
-    let actions: GameActions
-
-    #if !os(macOS)
-    @State private var showHelp = false
-    @State private var showAbout = false
-    #endif
 
     var body: some View {
         VStack(spacing: 2) {
@@ -23,9 +17,6 @@ struct GameHeader: View {
                 ForEach(screen.scoreboard, id: \.name) { chip($0) }
                 if statusOnOwnRow { Spacer(minLength: 0) } else { status }
                 dice
-                #if !os(macOS)
-                menu
-                #endif
             }
             if statusOnOwnRow { status }
         }
@@ -73,85 +64,4 @@ struct GameHeader: View {
             ForEach(Array(screen.dice.enumerated()), id: \.offset) { i, face in RollingDie(face: face, index: i, rolls: vm.rollCount) }
         }
     }
-
-    #if !os(macOS)
-    /// These devices have no menu bar, so this holds what the File and Help menus hold on a Mac.
-    private var menu: some View {
-        Menu {
-            Button(Strings.newGameMenu, action: actions.newGame)
-            Button(Strings.loadGame, action: actions.loadGame)
-            Button(Strings.saveGame, action: actions.saveGame).disabled(!actions.canSave)
-            Button(Strings.howToPlay) { showHelp = true }
-            Button(Strings.aboutMenu) { showAbout = true }
-            #if DEBUG
-            Button(Strings.previewWin, action: actions.previewWin).disabled(!actions.canPreview)
-            Button(Strings.previewLose, action: actions.previewLose).disabled(!actions.canPreview)
-            #endif
-        } label: {
-            Text(Strings.gameMenu).font(.callout.weight(.semibold))
-        }
-        .fixedSize()
-        .accessibilityIdentifier("menu")
-        .sheet(isPresented: $showHelp) { HelpSheet() }
-        .sheet(isPresented: $showAbout) { AboutSheet() }
-    }
-    #endif
 }
-
-#if !os(macOS)
-/// About on devices without an app menu: the name, version, build and when it was built. A Mac uses Apple's panel.
-private struct AboutSheet: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        let lines = About.lines(info: Bundle.main.infoDictionary ?? [:])
-        NavigationStack {
-            VStack(spacing: 8) {
-                Text(lines[0]).font(.title2.bold())
-                ForEach(lines.dropFirst(), id: \.self) { Text($0).foregroundStyle(.secondary) }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .accessibilityIdentifier("about done")
-                }
-            }
-        }
-        .presentationDetents([.medium])
-    }
-}
-#endif
-
-#if !os(macOS)
-/// The rules on devices without Apple's Help Viewer: an index of topics with a search box.
-private struct HelpSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
-
-    var body: some View {
-        NavigationStack {
-            List(Help.search(query), id: \.title) { section in
-                NavigationLink(section.title) {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 10) {
-                            ForEach(section.lines, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                    }
-                    .navigationTitle(section.title)
-                }
-            }
-            .searchable(text: $query, prompt: "Search help")
-            .navigationTitle("How to play")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
-                        .accessibilityIdentifier("help done")
-                }
-            }
-        }
-    }
-}
-#endif

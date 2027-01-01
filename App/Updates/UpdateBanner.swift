@@ -1,4 +1,3 @@
-#if os(macOS)
 import SaltmarshGame
 import SwiftUI
 
@@ -41,4 +40,3 @@ struct UpdateBanner: View {
         .padding(.bottom, 16)
     }
 }
-#endif

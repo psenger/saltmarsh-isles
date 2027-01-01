@@ -1,7 +1,7 @@
 # Saltmarsh Isles: behaviour specification
 # Matches the native app (SaltmarshCore) and docs/saltmarsh-isles-spec.md.
 # One Feature, grouped into Rules (Gherkin 6+). Player seats: Crimson, Cobalt, Amber, Ivory.
-# "taps" means a click on a Mac or a tap on iPhone and iPad.
+# "taps" means a click on the Mac.
 # Scenarios tagged @ui need a running app and live in AppUITests; every other scenario runs under `swift test`.
 
 Feature: Saltmarsh Isles pass-and-play game

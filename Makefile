@@ -1,4 +1,4 @@
-.PHONY: test mac ios project help helpbook build run dmg release-prepare release-dmg release-draft release dial bench clean
+.PHONY: test mac project help helpbook build run dmg release-prepare release-dmg release-draft release dial bench clean
 
 PROJECT = SaltmarshIsles.xcodeproj
 SCHEME = SaltmarshIsles
@@ -10,7 +10,7 @@ export RELEASE_VERSION RELEASE_BUMP RELEASE_REF NOTARY_PROFILE NOTARY_KEYCHAIN S
 
 comma := ,
 
-# The folder Xcode builds into for a destination; mac and ios use Xcode's own DerivedData.
+# The folder Xcode builds into for a destination; mac uses Xcode's own DerivedData.
 products = $$(xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination '$(1)' -showBuildSettings 2>/dev/null | sed -n 's/^ *BUILT_PRODUCTS_DIR = //p' | head -1)
 
 test:
@@ -59,17 +59,12 @@ release-draft:
 release:
 	/bin/bash scripts/release-mac.sh publish
 
-ios:
-	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=iOS Simulator,name=iPhone 15 Pro,OS=17.5' build
-	@echo "Built $(call products,platform=iOS Simulator$(comma)name=iPhone 15 Pro$(comma)OS=17.5)/SaltmarshIsles.app"
-
 project:
 	xcodegen generate
 
 help:
 	@echo "make test      package tests, then the full scheme on the Mac"
 	@echo "make mac       Debug build for Mac, into Xcode's DerivedData"
-	@echo "make ios       Debug build for the iPhone 15 Pro simulator on iOS 17.5"
 	@echo "make build     Release build of the Mac app into build/Build/Products/Release/"
 	@echo "make run       build, install in ~/Applications/SaltmarshIslesDev and open it"
 	@echo "make dmg       Release disk image into build/SaltmarshIsles-<version>.dmg"

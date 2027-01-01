@@ -1,8 +1,7 @@
 // Signing for the SaltmarshIsles app target.
 //
-// The Mac and simulator builds sign ad hoc and need no team. A real iPhone or
-// iPad needs your Apple team ID and a bundle identifier your team can use.
-// Put them in Config/Local.xcconfig, which git ignores:
+// Mac builds sign ad hoc and need no team. To override the signing team or
+// bundle identifier locally, put them in Config/Local.xcconfig (gitignored):
 //
 //     DEVELOPMENT_TEAM = ABCDE12345
 //     PRODUCT_BUNDLE_IDENTIFIER = com.example.SaltmarshIsles

@@ -1,17 +1,12 @@
 import SwiftUI
-#if os(macOS)
 import SaltmarshGame
-#endif
 
 @main
 struct SaltmarshIslesApp: App {
-    #if os(macOS)
     @State private var updater = SparkleUpdater()
-    #endif
 
     var body: some Scene {
         WindowGroup("Saltmarsh Isles") {
-            #if os(macOS)
             GameScreen()
                 .overlay(alignment: .bottom) {
                     if let update = updater.available {
@@ -20,23 +15,15 @@ struct SaltmarshIslesApp: App {
                     }
                 }
                 .animation(.snappy, value: updater.available)
-            #else
-            GameScreen()
-            #endif
         }
-        #if os(macOS)
         .defaultSize(width: 1100, height: 720)
         .commands { GameCommands(updater: updater) }
-        #endif
-        #if os(macOS)
         Settings {
             UpdatesSettingsView(updater: updater)
         }
-        #endif
     }
 }
 
-#if os(macOS)
 /// The app, File, Help and debug menus. Replacing the new item also removes New Window, so a second
 /// window cannot write to the same automatic save.
 private struct GameCommands: Commands {
@@ -79,4 +66,3 @@ private struct GameCommands: Commands {
         #endif
     }
 }
-#endif

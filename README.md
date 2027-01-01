@@ -4,18 +4,14 @@
 
 # Saltmarsh Isles
 
-**Settle a hex-tile island, trade for what you lack, and race to 10 points, on iPhone, iPad and Mac.**
+**Settle a hex-tile island, trade for what you lack, and race to 10 points on macOS.**
 
-![Platforms: iOS 17+ and macOS 14+](https://img.shields.io/badge/platforms-iOS%2017%2B%20%7C%20macOS%2014%2B-3f6472)
+![Platform: macOS 14+](https://img.shields.io/badge/platform-macOS%2014%2B-3f6472)
 ![Swift 6](https://img.shields.io/badge/Swift-6-d68910)
 ![Status: in development](https://img.shields.io/badge/status-in%20development-b5643c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3f6b3a)](LICENSE)
 
-[Install on a Mac](#install-on-a-mac) • [iPhone and iPad](#iphone-and-ipad) • [Build from source](#build-from-source) • [How to play](#how-to-play) • [Status](#status) • [Architecture](#architecture) • [Contributing](#contributing)
-
-<img src="docs/images/ipad-game.png" height="520" alt="A game in progress on iPad, with the board above the player's hand and trade panel">
-&nbsp;&nbsp;
-<img src="docs/images/iphone-game.png" height="520" alt="The same game on iPhone">
+[Install on a Mac](#install-on-a-mac) • [Build from source](#build-from-source) • [How to play](#how-to-play) • [Status](#status) • [Architecture](#architecture) • [Contributing](#contributing)
 
 </div>
 
@@ -28,10 +24,8 @@ game deals a new island of 19 tiles and nine harbours, and any seat can be a per
 - **Picks up where you left off.** Your game saves after every move and reopens when you return.
 - **Rolls you can feel.** The dice tumble, paying hexes celebrate, resources pulse as they arrive,
   and a win ends in confetti. Reduce Motion turns the animation off.
-- **Up to five named saves.** Save, load and start games from the **File** menu on Mac and the
-  **Game** button on iPhone and iPad.
-- **Rules at hand.** Searchable help is in the **Help** menu on Mac and the **Game** button on
-  iPhone and iPad.
+- **Up to five named saves.** Save, load and start games from the **File** menu.
+- **Rules at hand.** Searchable help is in the **Help** menu.
 
 ## Install on a Mac
 
@@ -41,33 +35,6 @@ Download `SaltmarshIsles-<version>.dmg` from
 
 Releases are signed with an Apple Developer ID and notarized by Apple, so Gatekeeper opens the app
 directly.
-
-## iPhone and iPad
-
-There is no download for iPhone or iPad, because Apple only installs apps from the App Store,
-TestFlight or Xcode. To play on your own device, build it from source with Xcode:
-
-1. In Xcode, open **Settings**, then **Accounts**, and sign in with your Apple ID. A free account
-   works, but an app it installs stops opening after 7 days until you build it again.
-2. Find your team ID. It is the `OU` value this command prints:
-
-   ```bash
-   security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
-   ```
-
-3. Create `Config/Local.xcconfig` with your team ID and a bundle identifier of your own. Git
-   ignores this file.
-
-   ```
-   DEVELOPMENT_TEAM = ABCDE12345
-   PRODUCT_BUNDLE_IDENTIFIER = com.yourname.SaltmarshIsles
-   ```
-
-4. Turn on **Developer Mode** on the device, under **Settings**, then **Privacy & Security**.
-5. Connect the device, open `SaltmarshIsles.xcodeproj`, choose the device as the destination, and
-   press **Cmd-R**.
-
-The Mac and simulator builds sign ad hoc, so they need none of this.
 
 ## Build from source
 
@@ -134,14 +101,11 @@ Next is Plan 5: polish, the remaining UI tests and the spec rewrite.
 make build  # Release build of the Mac app into build/Build/Products/Release/SaltmarshIsles.app
 make run    # the same, then install it in ~/Applications/SaltmarshIslesDev and open it
 make mac    # Debug build for Mac, into Xcode's DerivedData
-make ios    # Debug build for the iPhone 15 Pro simulator on iOS 17.5
 make dmg    # build the Mac disk image into build/SaltmarshIsles-<version>.dmg
 make clean  # remove build/, .build/ and this project's DerivedData
 make help   # list every make target with a line on what it does
 ```
 
-`make ios` and the UI tests expect the iOS 17.5 simulator runtime with an iPhone 15 Pro. Install it
-from Xcode's **Settings**, then **Components**, or change the destination to a simulator you have.
 `make dmg` makes a Release build for Apple silicon and Intel, signed ad hoc. The version comes from
 the root [`VERSION`](VERSION) file.
 
@@ -165,14 +129,6 @@ swift test
 This runs the engine, AI and game tests, plus every scenario in
 [`docs/saltmarsh-isles.feature`](docs/saltmarsh-isles.feature). That file describes each player interaction
 in plain Given/When/Then language, and the test suite executes it directly.
-
-To run the UI tests on the iPhone simulator:
-
-```bash
-xcodebuild test -project SaltmarshIsles.xcodeproj -scheme SaltmarshIsles \
-  -destination 'platform=iOS Simulator,name=iPhone 15 Pro,OS=17.5' \
-  -only-testing:AppUITests
-```
 
 `make test` runs `swift test` and then the full test scheme on the Mac. The Mac UI test runner can
 fail with "Authentication cancelled" unless someone is there to approve its prompt.
@@ -212,7 +168,6 @@ flowchart TD
 | `docs/saltmarsh-isles-spec.md` | The build spec: rules, data model, UI, AI plan and test checklist. |
 | `docs/saltmarsh-isles.feature` | Gherkin scenarios for every player interaction. |
 | `Config/` | Signing settings. Your own team goes in the untracked `Config/Local.xcconfig`. |
-| `docs/images/` | Screenshots used in this README. |
 | `docs/game-log.md` | The game log: every line type, the board numbering, and how to replay a game from it. |
 
 ## Web prototype
@@ -257,7 +212,7 @@ toolchain, how the tests and the Gherkin scenarios fit together, and the commit 
 
 <div align="center">
 
-**A pass-and-play island board game, written natively for Apple devices.**
+**A pass-and-play island board game, written natively for macOS.**
 
 [Build spec](docs/saltmarsh-isles-spec.md) • [Scenarios](docs/saltmarsh-isles.feature) • [Report a bug](https://github.com/psenger/saltmarsh-isles/issues/new?template=bug_report.yml) • [Request a feature](https://github.com/psenger/saltmarsh-isles/issues/new?template=feature_request.yml)
 

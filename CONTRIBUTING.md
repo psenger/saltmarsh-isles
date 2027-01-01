@@ -27,7 +27,7 @@ Use [`.github/ISSUE_TEMPLATE/bug_report.yml`](./.github/ISSUE_TEMPLATE/bug_repor
 - What happened and what you expected
 - Minimal steps to reproduce (name seats by colour: Crimson, Cobalt, Amber, Ivory)
 - Game setup (player count, AI seats, and turn phase)
-- Platform (iPhone, iPad, Mac, `swift test`, or Xcode build), OS/Xcode versions, and commit hash
+- Platform (Mac, `swift test`, or Xcode build), OS/Xcode versions, and commit hash
 - Game log lines from the Log tab (tick **Turn on logs**, then tap **Copy log**), screenshots, or a
   saved game
 
@@ -152,7 +152,6 @@ chore: ignore the superpowers working files
 - Swift 6 (bundled with Xcode; strict concurrency is set to `complete`).
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) — only needed when
   adding/moving/deleting files under `App/` or `AppUITests/`, or editing `project.yml`.
-- iOS 17.5 simulator runtime with iPhone 15 Pro (for `make ios` and UI tests).
 - GitHub CLI (`gh`) and an Apple Developer ID certificate — only needed for publishing signed Mac
   releases.
 
@@ -166,10 +165,6 @@ open SaltmarshIsles.xcodeproj   # run the app from Xcode
 make help                       # list every make target
 ```
 
-Two extra setup notes:
-
-- **Real iPhone or iPad:** add your signing team in `Config/Local.xcconfig` (gitignored). See
-  [README.md — iPhone and iPad](./README.md#iphone-and-ipad).
 - **Xcode project regeneration:** run `make project` and commit the updated
   `SaltmarshIsles.xcodeproj` after changing `project.yml` or adding/moving/deleting files under
   `App/` or `AppUITests/`. Files under `Sources/` and `Tests/` are picked up by Swift Package
@@ -184,7 +179,6 @@ Each Make target prints where it wrote its output as its last line:
 | Target | Output |
 |---|---|
 | `make mac` | Debug app in `~/Library/Developer/Xcode/DerivedData/SaltmarshIsles-<hash>/Build/Products/Debug/` |
-| `make ios` | Debug app in the same DerivedData folder, under `Build/Products/Debug-iphonesimulator/` |
 | `make build` | Release app in `build/Build/Products/Release/` |
 | `make run` | `make build` app copied to `~/Applications/SaltmarshIslesDev/` and opened |
 | `make dmg` | Ad hoc signed Release DMG at `build/SaltmarshIsles-<version>.dmg` |
@@ -286,17 +280,8 @@ Every behaviour change needs a test:
 | Package tests (engine, AI, game, Gherkin) | `swift test` | Required — [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) (`Swift package tests` on `macos-latest`) |
 | AI search dial test (release build) | `make dial` | No (local only — manual pre-PR check for AI search/evaluator changes) |
 | AI benchmark (optional spot check) | `make bench BENCH_ARGS="--fast --games 4"` | No (local only — manual pre-PR check for AI tuning) |
-| iOS UI tests (when touching screens) | See command below | Not yet |
 | Full package + Mac Xcode test scheme | `make test` | Not yet |
 | Warning-free Swift 6 strict concurrency build | `swift test` / `make mac` | Built as part of `swift test` in CI |
-
-Run the iOS UI tests when you touch a screen:
-
-```bash
-xcodebuild test -project SaltmarshIsles.xcodeproj -scheme SaltmarshIsles \
-  -destination 'platform=iOS Simulator,name=iPhone 15 Pro,OS=17.5' \
-  -only-testing:AppUITests
-```
 
 Note: `make test` runs `swift test` then the full scheme on macOS. The Mac UI test runner can stop
 with `"Authentication cancelled"` unless someone is present to approve its prompt. Long-running AI
@@ -315,7 +300,7 @@ Before requesting review or merging:
 - [ ] Zero new warnings under Swift 6 strict concurrency (`complete`)
 - [ ] `docs/saltmarsh-isles-spec.md`, `docs/saltmarsh-isles.feature`, `README.md`, `docs/game-log.md`, and
       `CHANGELOG.md` (**Unreleased**) are updated where behaviour, copy, or interfaces changed
-- [ ] Screen changes include screenshots from both an iPhone and a Mac
+- [ ] Screen changes include a Mac screenshot
 - [ ] Regenerated `SaltmarshIsles.xcodeproj` committed if `make project` was run, and help book
       rebuilt if `Sources/SaltmarshGame/Help.swift` changed
 - [ ] No unintended files, secrets, or gitignored scratch artifacts included
@@ -352,7 +337,6 @@ checklist) lives in [docs/how-to-deploy-dmg.md](./docs/how-to-deploy-dmg.md).
 |---|---|---|---|
 | `SaltmarshIsles-<version>.dmg` (signed, notarized, universal macOS 14+) | `scripts/release-mac.sh` | GitHub Releases (`psenger/saltmarsh-isles`) | Direct download from [Releases](https://github.com/psenger/saltmarsh-isles/releases) |
 | Local release working artifacts & notary receipt | `scripts/release-mac.sh` | `build/distribution/v<version>/<commit>/` (gitignored) | Local only |
-| iOS / iPadOS app | Xcode | Not distributed centrally | Build from source with Xcode (see [README.md](./README.md#iphone-and-ipad)) |
 
 ## License
 

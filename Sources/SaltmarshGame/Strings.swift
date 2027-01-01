@@ -43,7 +43,7 @@ public enum Strings {
     public static let rollForFirstButton = "Roll for first", rollDice = "Roll dice", road = "Road", settlement = "Settlement", city = "City"
     public static let endTurn = "End turn", buyCard = "Buy a card", bankTrade = "Trade 4 for 1", offerButton = "Offer", withdraw = "Withdraw"
     public static let accept = "Accept", decline = "Decline", newGame = "New game", previewWin = "Preview win", previewLose = "Preview lose"
-    // The game menu, which is the File menu on Mac and the Game button on iPhone and iPad.
+    // The game menu, which is the File menu on Mac.
     public static let gameMenu = "Game", newGameMenu = "New Game…", loadGame = "Load Game…", saveGame = "Save Game…", howToPlay = "How to Play"
     // Saved games
     public static let saveTitle = "Save Game", loadTitle = "Load Game", saveName = "Name", saveButton = "Save", loadButton = "Load", replaceButton = "Replace", deleteButton = "Delete", cancel = "Cancel"

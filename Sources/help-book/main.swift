@@ -1,7 +1,7 @@
 import Foundation
 import SaltmarshGame
 
-// Writes Apple's help book for the Mac from `Help.sections`, the same text the iPhone and iPad show.
+// Writes Apple's help book for the Mac from `Help.sections`.
 // Run `make help` after changing that text: it also builds the search index.
 guard CommandLine.arguments.count == 2 else {
     fputs("usage: help-book <path to SaltmarshIsles.help>\n", stderr)

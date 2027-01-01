@@ -88,7 +88,7 @@ public enum Help {
         ]),
         HelpSection(title: "Saving games", lines: [
             "Your game saves itself after every move and reopens where you left off.",
-            "You can also keep up to \(SaveLimit.maxSaves) named games. On a Mac, use the File menu. On iPhone and iPad, use the Game button.",
+            "You can also keep up to \(SaveLimit.maxSaves) named games using the File menu.",
             "When all \(SaveLimit.maxSaves) are used, pick one to replace, or use its trash can in the Save Game window to delete it. Nothing is deleted on its own.",
             "Loading a game replaces the one you're playing, so save it first if you want to keep it.",
         ]),
