@@ -165,7 +165,7 @@ The game saves itself after every move and reopens where it left off. That autom
 - **Deleting:** a trash can on each save in the Save Game window, after a confirmation. It isn't in any menu.
 - **Saving** is not offered once a game has ended, and doesn't change the game in progress.
 - **Loading** asks for confirmation, because it replaces the game in progress.
-- **Where:** the File menu on Mac, with Command-N, Command-O and Command-S. The Game button on iPhone and iPad.
+- **Where:** the File menu on Mac, with Command-N, Command-O and Command-S.
 
 ### 1.10 Left out of the prototype
 
@@ -434,13 +434,13 @@ SaltmarshIsles/
 
 ### Platform and UI notes
 
-- **Targets:** iOS 17+ and macOS 14+, for the `@Observable` macro. One multiplatform SwiftUI target covers iPhone, iPad and Mac.
+- **Targets:** macOS 14+, for the `@Observable` macro.
 - **Board drawing:** use `Canvas` and `Path`. Scale the 680 × 600 board space to fit the view with a single transform.
 - **Tap handling:**
   1. Convert the tap point back to board coordinates.
   2. Pick the nearest legal corner within 14 units, or the nearest legal edge within 9 units (measuring distance to the line segment).
   3. Failing both, pick the tile whose hexagon contains the point. This is used when moving the robber.
-- **Layout:** the board sits beside the panel on iPad and Mac, and above a scrolling panel on iPhone.
+- **Layout:** the board sits beside the panel in landscape and above a scrolling panel in narrow windows.
 - **Animation:** use `withAnimation` for dice changes and new pieces, and respect Reduce Motion.
 
 ### Panel contents, top to bottom

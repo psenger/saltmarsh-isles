@@ -57,8 +57,6 @@ body:
       label: Where it happened
       multiple: true
       options:
-        - iPhone
-        - iPad
         - Mac
         - swift test or the command line
         - Xcode build or project generation
@@ -69,7 +67,7 @@ body:
     id: versions
     attributes:
       label: OS and Xcode versions
-      placeholder: iOS 17.5 simulator, macOS 14.6, Xcode 27.2
+      placeholder: macOS 14.6, Xcode 27.2
 
   - type: input
     id: build

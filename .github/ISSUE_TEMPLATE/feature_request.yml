@@ -65,10 +65,8 @@ body:
       label: Platforms
       multiple: true
       options:
-        - iPhone
-        - iPad
         - Mac
-        - All of them
+        - Build / CI / Tooling
 
   - type: textarea
     id: alternatives

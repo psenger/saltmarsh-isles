@@ -1,7 +1,7 @@
 import SwiftUI
 import SaltmarshGame
 
-/// What the game menu can do, from the File menu on Mac or the Game button on iPhone and iPad.
+/// What the game menu can do, from the File menu.
 struct GameActions {
     var newGame: () -> Void, loadGame: () -> Void, saveGame: () -> Void
     var previewWin: () -> Void, previewLose: () -> Void
@@ -70,16 +70,9 @@ struct GameScreen: View {
         }
         .onChange(of: reduceMotion, initial: true) { _, on in vm.reduceMotion = on }
         .onChange(of: scenePhase) { _, phase in
-            #if os(macOS)
             if phase == .background { vm.concealHand() }
-            #else
-            // Inactive comes before the app switcher takes its snapshot.
-            if phase != .active { vm.concealHand() }
-            #endif
         }
-        #if os(macOS)
         .frame(minWidth: 760, minHeight: 520)
-        #endif
     }
 
     private func actions(_ screen: ScreenState) -> GameActions {
@@ -95,7 +88,7 @@ struct GameScreen: View {
             let board = BoardView(screen: screen, payingTiles: vm.payingTiles, rolls: vm.rollCount) { x, y in vm.tapBoard(x: x, y: y) }.padding(6)
             let panel = GamePanel(vm: vm, screen: screen)
             VStack(spacing: 0) {
-                GameHeader(vm: vm, screen: screen, compactChips: size.width < 600 || size.height < 500, statusOnOwnRow: size.width < 600, actions: actions(screen))
+                GameHeader(vm: vm, screen: screen, compactChips: size.width < 600 || size.height < 500, statusOnOwnRow: size.width < 600)
                 Divider()
                 if size.width > size.height {
                     HStack(spacing: 0) {

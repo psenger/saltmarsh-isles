@@ -2,7 +2,6 @@ name: SaltmarshIsles
 options:
   bundleIdPrefix: dev.psenger
   deploymentTarget:
-    iOS: "17.0"
     macOS: "14.0"
   createIntermediateGroups: true
 packages:
@@ -14,14 +13,13 @@ packages:
 targets:
   SaltmarshIsles:
     type: application
-    supportedDestinations: [iOS, macOS]
+    platform: macOS
     sources:
       - path: App
         excludes: [Info.plist, SaltmarshIsles.help]
       - path: App/SaltmarshIsles.help
         type: folder
         buildPhase: resources
-        destinationFilters: [macOS]
     dependencies:
       - package: SaltmarshCore
         product: SaltmarshEngine
@@ -31,7 +29,6 @@ targets:
         product: SaltmarshGame
       - package: Sparkle
         product: Sparkle
-        platformFilter: macos
     # Every build is stamped in the built app only (nothing in the repo changes): CFBundleVersion is a
     # monotonic git commit count when building from a repo checkout (required by Sparkle), falling back
     # to yyyyMMdd.HHmm outside git. CFBundleName is set here because the generated Info.plist always
@@ -64,22 +61,15 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: App/Info.plist
         # macOS matches the bundle filename before displaying the localized InfoPlist.strings name.
-        INFOPLIST_KEY_CFBundleDisplayName: "Saltmarsh Isles"
-        "INFOPLIST_KEY_CFBundleDisplayName[sdk=macosx*]": "SaltmarshIsles"
-        "INFOPLIST_KEY_LSApplicationCategoryType[sdk=macosx*]": "public.app-category.games"
-        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_UISupportedInterfaceOrientations~ipad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_CFBundleDisplayName: "SaltmarshIsles"
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.games"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: "-"
-        # A real iPhone will not run an app signed with "-". Kept here because `make project` rewrites the project.
-        "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "Apple Development"
         ENABLE_PREVIEWS: YES
   AppUITests:
     type: bundle.ui-testing
-    supportedDestinations: [iOS, macOS]
+    platform: macOS
     sources: [AppUITests]
     dependencies:
       - target: SaltmarshIsles

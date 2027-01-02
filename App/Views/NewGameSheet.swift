@@ -38,9 +38,7 @@ struct NewGameSheet: View {
             }
         }
         .padding(20)
-        #if os(macOS)
         .frame(width: 460)
-        #endif
     }
 
     private func seatRow(_ seat: Seat) -> some View {

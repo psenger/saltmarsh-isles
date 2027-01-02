@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 
 struct UpdatesSettingsView: View {
@@ -42,4 +41,3 @@ struct UpdatesSettingsView: View {
         .onAppear { updater.refreshSkippedVersion() }
     }
 }
-#endif

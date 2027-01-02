@@ -141,14 +141,20 @@ if [[ ! -f $dmg ]]; then
   [[ $(plutil -extract CFBundleIdentifier raw "$plist") == "$bundle_id" ]] || die 'Built app has an unexpected bundle ID.'
   lipo "$app/Contents/MacOS/SaltmarshIsles" -verify_arch arm64
   lipo "$app/Contents/MacOS/SaltmarshIsles" -verify_arch x86_64
-  sign_item() { codesign --force --options runtime --timestamp --sign "$identity" "$@"; }
   sparkle_fw="$app/Contents/Frameworks/Sparkle.framework"
-  if [[ -d $sparkle_fw ]]; then
-    while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "*.xpc" -print0)
-    while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "Updater.app" -print0)
-    while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "Autoupdate" -type f -print0)
-    sign_item "$sparkle_fw"
-  fi
+  [[ -d $sparkle_fw ]] || die "Embedded Sparkle.framework is missing at $sparkle_fw."
+  for arch in arm64 x86_64; do
+    otool -arch "$arch" -l "$app/Contents/MacOS/SaltmarshIsles" | awk '
+      $1 == "cmd" && $2 == "LC_RPATH" { in_rpath = 1; next }
+      in_rpath && $1 == "path" { print $2; in_rpath = 0 }
+    ' | grep -Fxq '@executable_path/../Frameworks' || \
+      die "Missing LC_RPATH @executable_path/../Frameworks in $arch slice of SaltmarshIsles."
+  done
+  sign_item() { codesign --force --options runtime --timestamp --sign "$identity" "$@"; }
+  while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "*.xpc" -print0)
+  while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "Updater.app" -print0)
+  while IFS= read -r -d '' nested; do sign_item "$nested"; done < <(find "$sparkle_fw" -name "Autoupdate" -type f -print0)
+  sign_item "$sparkle_fw"
   sign_item "$app"
   codesign --verify --deep --strict --verbose=2 "$app"
   ln -s /Applications "$package_dir/Applications"

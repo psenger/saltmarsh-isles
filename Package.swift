@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "SaltmarshCore",
-    platforms: [.iOS(.v17), .macOS(.v14)],
+    platforms: [.macOS(.v14)],
     products: [
         .library(name: "SaltmarshEngine", targets: ["SaltmarshEngine"]),
         .library(name: "SaltmarshAI", targets: ["SaltmarshAI"]),
