@@ -4,6 +4,16 @@ Record player-facing changes under **Unreleased** as they land. The release work
 
 ## [Unreleased]
 
+## [0.2.1]
+
+### Fixed
+
+- Fix macOS launch crash caused by missing `@executable_path/../Frameworks` runpath for `Sparkle.framework`, and add pre-signing checks for both `arm64` and `x86_64` slices. [#20](https://github.com/psenger/saltmarsh-isles/issues/20)
+
+### Changed
+
+- Remove iOS/iPadOS support so Saltmarsh Isles is a macOS-only app. [#20](https://github.com/psenger/saltmarsh-isles/issues/20)
+
 ## [0.2.0]
 
 ### Added
